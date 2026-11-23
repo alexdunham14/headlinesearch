@@ -1,21 +1,29 @@
 {
- "day": "2026-11-16",
+ "day": "2026-11-23",
  "sites": {
-  "castanetkamloops.net": {
-   "why": "dark",
-   "baseline": 115,
-   "recent": 0,
-   "last": "2026-09-23",
-   "rows": 76158,
-   "since": "2026-10-12"
+  "calcuttanews.net": {
+   "why": "thinning",
+   "baseline": 1165,
+   "recent": 198,
+   "last": "2026-11-13",
+   "rows": 175510,
+   "since": "2026-11-23"
   },
   "centralmaine.com": {
    "why": "dark",
-   "baseline": 116,
+   "baseline": 111,
    "recent": 0,
    "last": "2026-10-21",
    "rows": 99270,
    "since": "2026-11-09"
+  },
+  "chiangraitimes.com": {
+   "why": "thinning",
+   "baseline": 218,
+   "recent": 14,
+   "last": "2026-11-10",
+   "rows": 25830,
+   "since": "2026-11-23"
   },
   "comingsoon.net": {
    "why": "dark",
@@ -27,7 +35,7 @@
   },
   "dailytrust.com": {
    "why": "dark",
-   "baseline": 354,
+   "baseline": 307,
    "recent": 0,
    "last": "2026-11-02",
    "rows": 73213,
@@ -35,19 +43,11 @@
   },
   "en.tempo.co": {
    "why": "dark",
-   "baseline": 162,
+   "baseline": 142,
    "recent": 0,
    "last": "2026-10-11",
    "rows": 48391,
    "since": "2026-10-26"
-  },
-  "eng.kavkaz-uzel.eu": {
-   "why": "dark",
-   "baseline": 116,
-   "recent": 0,
-   "last": "2026-10-14",
-   "rows": 9144,
-   "since": "2026-11-02"
   },
   "globalsecurity.org": {
    "why": "dark",
@@ -57,17 +57,9 @@
    "rows": 149333,
    "since": "2026-10-19"
   },
-  "justjared.com": {
-   "why": "dark",
-   "baseline": 106,
-   "recent": 0,
-   "last": "2026-09-29",
-   "rows": 612684,
-   "since": "2026-10-19"
-  },
   "mondaq.com": {
-   "why": "thinning",
-   "baseline": 282,
+   "why": "dark",
+   "baseline": 266,
    "recent": 0,
    "last": "2026-11-04",
    "rows": 134999,
@@ -81,9 +73,25 @@
    "rows": 13038,
    "since": "2026-11-16"
   },
+  "newswise.com": {
+   "why": "dark",
+   "baseline": 218,
+   "recent": 0,
+   "last": "2026-11-05",
+   "rows": 44165,
+   "since": "2026-11-23"
+  },
+  "propakistani.pk": {
+   "why": "thinning",
+   "baseline": 206,
+   "recent": 1,
+   "last": "2026-11-19",
+   "rows": 86320,
+   "since": "2026-11-23"
+  },
   "roarmag.org": {
    "why": "dark",
-   "baseline": 257,
+   "baseline": 231,
    "recent": 0,
    "last": "2026-10-21",
    "rows": 24763,
@@ -91,42 +99,42 @@
   },
   "sunjournal.com": {
    "why": "dark",
-   "baseline": 134,
+   "baseline": 130,
    "recent": 0,
    "last": "2026-10-21",
    "rows": 110865,
    "since": "2026-11-09"
   },
-  "superherohype.com": {
-   "why": "dark",
-   "baseline": 101,
-   "recent": 0,
-   "last": "2026-10-09",
-   "rows": 20128,
-   "since": "2026-10-26"
-  },
   "tribuneonlineng.com": {
-   "why": "thinning",
-   "baseline": 418,
-   "recent": 8,
+   "why": "dark",
+   "baseline": 368,
+   "recent": 0,
    "last": "2026-11-08",
    "rows": 167425,
    "since": "2026-10-26"
   },
-  "virginislandsnewsonline.com": {
+  "undercurrentnews.com": {
    "why": "dark",
-   "baseline": 105,
+   "baseline": 102,
    "recent": 0,
-   "last": "2026-10-25",
-   "rows": 38286,
-   "since": "2026-11-09"
+   "last": "2026-11-04",
+   "rows": 34054,
+   "since": "2026-11-23"
+  },
+  "vietnamnews.vn": {
+   "why": "thinning",
+   "baseline": 398,
+   "recent": 22,
+   "last": "2026-11-10",
+   "rows": 68181,
+   "since": "2026-11-23"
   },
   "yahoo.com": {
    "why": "thinning",
-   "baseline": 1505,
-   "recent": 134,
-   "last": "2026-11-16",
-   "rows": 6433934,
+   "baseline": 992,
+   "recent": 132,
+   "last": "2026-11-23",
+   "rows": 6434072,
    "since": "2026-10-05"
   }
  }

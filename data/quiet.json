@@ -1,97 +1,105 @@
 {
- "day": "2026-11-23",
+ "day": "2026-11-30",
  "sites": {
-  "calcuttanews.net": {
-   "why": "thinning",
-   "baseline": 1165,
-   "recent": 198,
-   "last": "2026-11-13",
-   "rows": 175510,
-   "since": "2026-11-23"
-  },
-  "centralmaine.com": {
-   "why": "dark",
-   "baseline": 111,
-   "recent": 0,
-   "last": "2026-10-21",
-   "rows": 99270,
-   "since": "2026-11-09"
-  },
   "chiangraitimes.com": {
-   "why": "thinning",
-   "baseline": 218,
-   "recent": 14,
+   "why": "dark",
+   "baseline": 190,
+   "recent": 0,
    "last": "2026-11-10",
    "rows": 25830,
    "since": "2026-11-23"
   },
-  "comingsoon.net": {
-   "why": "dark",
-   "baseline": 124,
-   "recent": 0,
-   "last": "2026-10-16",
-   "rows": 59560,
-   "since": "2026-11-02"
+  "dailypolitical.com": {
+   "why": "thinning",
+   "baseline": 2337,
+   "recent": 148,
+   "last": "2026-11-20",
+   "rows": 656946,
+   "since": "2026-11-30"
   },
   "dailytrust.com": {
    "why": "dark",
-   "baseline": 307,
+   "baseline": 260,
    "recent": 0,
    "last": "2026-11-02",
    "rows": 73213,
    "since": "2026-11-16"
   },
+  "dhal3.com": {
+   "why": "thinning",
+   "baseline": 266,
+   "recent": 30,
+   "last": "2026-11-18",
+   "rows": 11311,
+   "since": "2026-11-30"
+  },
   "en.tempo.co": {
    "why": "dark",
-   "baseline": 142,
+   "baseline": 104,
    "recent": 0,
    "last": "2026-10-11",
    "rows": 48391,
    "since": "2026-10-26"
   },
+  "financialcontent.com": {
+   "why": "thinning",
+   "baseline": 269,
+   "recent": 11,
+   "last": "2026-11-28",
+   "rows": 222686,
+   "since": "2026-11-30"
+  },
   "globalsecurity.org": {
    "why": "dark",
-   "baseline": 279,
+   "baseline": 157,
    "recent": 0,
    "last": "2026-10-01",
    "rows": 149333,
    "since": "2026-10-19"
   },
+  "hitc.com": {
+   "why": "dark",
+   "baseline": 147,
+   "recent": 0,
+   "last": "2026-11-13",
+   "rows": 93720,
+   "since": "2026-11-30"
+  },
   "mondaq.com": {
    "why": "dark",
-   "baseline": 266,
+   "baseline": 234,
    "recent": 0,
    "last": "2026-11-04",
    "rows": 134999,
    "since": "2026-11-16"
   },
-  "moneytalksnews.com": {
+  "napaneeguide.com": {
    "why": "dark",
-   "baseline": 106,
+   "baseline": 119,
    "recent": 0,
-   "last": "2026-11-01",
-   "rows": 13038,
-   "since": "2026-11-16"
+   "last": "2026-11-11",
+   "rows": 42025,
+   "since": "2026-11-30"
   },
   "newswise.com": {
    "why": "dark",
-   "baseline": 218,
+   "baseline": 191,
    "recent": 0,
    "last": "2026-11-05",
    "rows": 44165,
    "since": "2026-11-23"
   },
-  "propakistani.pk": {
-   "why": "thinning",
-   "baseline": 206,
-   "recent": 1,
-   "last": "2026-11-19",
-   "rows": 86320,
-   "since": "2026-11-23"
+  "okaz.com.sa": {
+   "why": "dark",
+   "baseline": 154,
+   "recent": 0,
+   "last": "2026-11-14",
+   "rows": 12197,
+   "since": "2026-11-30"
   },
   "roarmag.org": {
    "why": "dark",
-   "baseline": 231,
+   "baseline": 162,
    "recent": 0,
    "last": "2026-10-21",
    "rows": 24763,
@@ -99,43 +107,51 @@
   },
   "sunjournal.com": {
    "why": "dark",
-   "baseline": 130,
+   "baseline": 108,
    "recent": 0,
    "last": "2026-10-21",
    "rows": 110865,
    "since": "2026-11-09"
   },
-  "tribuneonlineng.com": {
-   "why": "dark",
-   "baseline": 368,
-   "recent": 0,
-   "last": "2026-11-08",
-   "rows": 167425,
-   "since": "2026-10-26"
+  "thebiglead.com": {
+   "why": "thinning",
+   "baseline": 247,
+   "recent": 18,
+   "last": "2026-11-29",
+   "rows": 29867,
+   "since": "2026-11-30"
   },
-  "undercurrentnews.com": {
-   "why": "dark",
-   "baseline": 102,
-   "recent": 0,
-   "last": "2026-11-04",
-   "rows": 34054,
-   "since": "2026-11-23"
+  "themarketsdaily.com": {
+   "why": "thinning",
+   "baseline": 3008,
+   "recent": 54,
+   "last": "2026-11-17",
+   "rows": 603904,
+   "since": "2026-11-30"
+  },
+  "tickerreport.com": {
+   "why": "thinning",
+   "baseline": 2035,
+   "recent": 28,
+   "last": "2026-11-17",
+   "rows": 469241,
+   "since": "2026-11-30"
   },
   "vietnamnews.vn": {
-   "why": "thinning",
-   "baseline": 398,
-   "recent": 22,
+   "why": "dark",
+   "baseline": 352,
+   "recent": 0,
    "last": "2026-11-10",
    "rows": 68181,
    "since": "2026-11-23"
   },
-  "yahoo.com": {
+  "wfmd.com": {
    "why": "thinning",
-   "baseline": 992,
-   "recent": 132,
-   "last": "2026-11-23",
-   "rows": 6434072,
-   "since": "2026-10-05"
+   "baseline": 229,
+   "recent": 16,
+   "last": "2026-11-28",
+   "rows": 17049,
+   "since": "2026-11-30"
   }
  }
 }

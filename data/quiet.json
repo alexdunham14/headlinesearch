@@ -1,145 +1,177 @@
 {
- "day": "2026-11-30",
+ "day": "2026-12-07",
  "sites": {
   "chiangraitimes.com": {
    "why": "dark",
-   "baseline": 190,
+   "baseline": 162,
    "recent": 0,
    "last": "2026-11-10",
    "rows": 25830,
    "since": "2026-11-23"
   },
   "dailypolitical.com": {
-   "why": "thinning",
-   "baseline": 2337,
-   "recent": 148,
+   "why": "dark",
+   "baseline": 2100,
+   "recent": 0,
    "last": "2026-11-20",
    "rows": 656946,
    "since": "2026-11-30"
   },
+  "dailyridge.com": {
+   "why": "thinning",
+   "baseline": 202,
+   "recent": 36,
+   "last": "2026-12-07",
+   "rows": 21121,
+   "since": "2026-12-07"
+  },
   "dailytrust.com": {
    "why": "dark",
-   "baseline": 260,
+   "baseline": 216,
    "recent": 0,
    "last": "2026-11-02",
    "rows": 73213,
    "since": "2026-11-16"
   },
-  "dhal3.com": {
-   "why": "thinning",
-   "baseline": 266,
-   "recent": 30,
-   "last": "2026-11-18",
-   "rows": 11311,
-   "since": "2026-11-30"
-  },
-  "en.tempo.co": {
-   "why": "dark",
-   "baseline": 104,
-   "recent": 0,
-   "last": "2026-10-11",
-   "rows": 48391,
-   "since": "2026-10-26"
-  },
   "financialcontent.com": {
    "why": "thinning",
-   "baseline": 269,
-   "recent": 11,
-   "last": "2026-11-28",
-   "rows": 222686,
+   "baseline": 249,
+   "recent": 6,
+   "last": "2026-12-06",
+   "rows": 222692,
    "since": "2026-11-30"
   },
-  "globalsecurity.org": {
-   "why": "dark",
-   "baseline": 157,
-   "recent": 0,
-   "last": "2026-10-01",
-   "rows": 149333,
-   "since": "2026-10-19"
+  "freerepublic.com": {
+   "why": "thinning",
+   "baseline": 504,
+   "recent": 62,
+   "last": "2026-11-24",
+   "rows": 489131,
+   "since": "2026-12-07"
   },
   "hitc.com": {
    "why": "dark",
-   "baseline": 147,
+   "baseline": 113,
    "recent": 0,
    "last": "2026-11-13",
    "rows": 93720,
    "since": "2026-11-30"
   },
+  "middleeastmonitor.com": {
+   "why": "thinning",
+   "baseline": 202,
+   "recent": 27,
+   "last": "2026-11-24",
+   "rows": 80274,
+   "since": "2026-12-07"
+  },
   "mondaq.com": {
    "why": "dark",
-   "baseline": 234,
+   "baseline": 196,
    "recent": 0,
    "last": "2026-11-04",
    "rows": 134999,
    "since": "2026-11-16"
   },
+  "moroccoworldnews.com": {
+   "why": "dark",
+   "baseline": 231,
+   "recent": 9,
+   "last": "2026-11-23",
+   "rows": 21229,
+   "since": "2026-12-07"
+  },
   "napaneeguide.com": {
    "why": "dark",
-   "baseline": 119,
+   "baseline": 101,
    "recent": 0,
    "last": "2026-11-11",
    "rows": 42025,
    "since": "2026-11-30"
   },
-  "newswise.com": {
-   "why": "dark",
-   "baseline": 191,
-   "recent": 0,
-   "last": "2026-11-05",
-   "rows": 44165,
-   "since": "2026-11-23"
-  },
   "okaz.com.sa": {
    "why": "dark",
-   "baseline": 154,
+   "baseline": 139,
    "recent": 0,
    "last": "2026-11-14",
    "rows": 12197,
    "since": "2026-11-30"
   },
+  "postregister.com": {
+   "why": "thinning",
+   "baseline": 210,
+   "recent": 38,
+   "last": "2026-12-07",
+   "rows": 71808,
+   "since": "2026-12-07"
+  },
+  "proactiveinvestors.com": {
+   "why": "dark",
+   "baseline": 176,
+   "recent": 0,
+   "last": "2026-11-20",
+   "rows": 66085,
+   "since": "2026-12-07"
+  },
   "roarmag.org": {
    "why": "dark",
-   "baseline": 162,
+   "baseline": 123,
    "recent": 0,
    "last": "2026-10-21",
    "rows": 24763,
    "since": "2026-11-02"
   },
-  "sunjournal.com": {
+  "saltwire.com": {
    "why": "dark",
-   "baseline": 108,
+   "baseline": 196,
    "recent": 0,
-   "last": "2026-10-21",
-   "rows": 110865,
-   "since": "2026-11-09"
+   "last": "2026-11-20",
+   "rows": 84587,
+   "since": "2026-12-07"
   },
   "thebiglead.com": {
    "why": "thinning",
-   "baseline": 247,
-   "recent": 18,
-   "last": "2026-11-29",
-   "rows": 29867,
+   "baseline": 217,
+   "recent": 20,
+   "last": "2026-12-06",
+   "rows": 29888,
    "since": "2026-11-30"
   },
   "themarketsdaily.com": {
-   "why": "thinning",
-   "baseline": 3008,
-   "recent": 54,
+   "why": "dark",
+   "baseline": 2648,
+   "recent": 0,
    "last": "2026-11-17",
    "rows": 603904,
    "since": "2026-11-30"
   },
+  "thenationonlineng.net": {
+   "why": "dark",
+   "baseline": 297,
+   "recent": 0,
+   "last": "2026-11-21",
+   "rows": 201625,
+   "since": "2026-12-07"
+  },
+  "thesouthafrican.com": {
+   "why": "dark",
+   "baseline": 248,
+   "recent": 0,
+   "last": "2026-11-22",
+   "rows": 136420,
+   "since": "2026-12-07"
+  },
   "tickerreport.com": {
-   "why": "thinning",
-   "baseline": 2035,
-   "recent": 28,
+   "why": "dark",
+   "baseline": 1787,
+   "recent": 0,
    "last": "2026-11-17",
    "rows": 469241,
    "since": "2026-11-30"
   },
   "vietnamnews.vn": {
    "why": "dark",
-   "baseline": 352,
+   "baseline": 296,
    "recent": 0,
    "last": "2026-11-10",
    "rows": 68181,
@@ -147,10 +179,10 @@
   },
   "wfmd.com": {
    "why": "thinning",
-   "baseline": 229,
-   "recent": 16,
-   "last": "2026-11-28",
-   "rows": 17049,
+   "baseline": 203,
+   "recent": 14,
+   "last": "2026-12-07",
+   "rows": 17067,
    "since": "2026-11-30"
   }
  }

@@ -1,2 +1,6 @@
 User-agent: *
 Disallow: /?domain=
+
+User-agent: meta-webindexer
+User-agent: meta-externalagent
+Disallow: /?domain=

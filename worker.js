@@ -526,9 +526,31 @@ async function runCount(env, q) {
   return { months: r.data.map((x) => [x.month, Number(x.stories), Number(x.outlets), Number(x.articles)]), elapsed: r.statistics.elapsed, partial };
 }
 
+// A query parameter is read as tab-separated text, in which a backslash
+// starts an escape: a search for a backslash, or ending in one, was an error.
+const ESCAPES = { "\\": "\\\\", "\t": "\\t", "\n": "\\n", "\r": "\\r" };
+const param = (v) => String(v).replace(/[\\\t\n\r]/g, (c) => ESCAPES[c]);
+
+// The search user runs eight queries at once, most of them over in a tenth of
+// a second, so one turned away for want of a slot waits and asks again: in
+// the first two weeks of December 2026 a few scripts calling the API filled
+// the slots for minutes, and 1,200 searches, anyone's, came back as errors.
+const BUSY_WAITS = [200, 400, 800, 1200, 1500, 2000, 2500, 3000]; // ms, about twelve seconds in all
+
 async function clickhouse(env, sql, params, settings) {
+  for (let i = 0; ; i++) {
+    try {
+      return await ask(env, sql, params, settings);
+    } catch (e) {
+      if (!e.busy || i >= BUSY_WAITS.length) throw e;
+      await new Promise((r) => setTimeout(r, BUSY_WAITS[i] * (0.5 + Math.random())));
+    }
+  }
+}
+
+async function ask(env, sql, params, settings) {
   const u = new URL(env.CH_URL);
-  for (const [k, v] of Object.entries(params)) u.searchParams.set("param_" + k, String(v));
+  for (const [k, v] of Object.entries(params)) u.searchParams.set("param_" + k, param(v));
   for (const [k, v] of Object.entries(settings)) u.searchParams.set(k, String(v));
   const res = await fetch(u, {
     method: "POST",
@@ -546,10 +568,12 @@ async function clickhouse(env, sql, params, settings) {
       return JSON.parse(text);
     } catch (e) {}
   }
-  console.error("clickhouse", res.status, text.length, text.slice(0, 300));
+  const busy = text.includes("TOO_MANY_SIMULTANEOUS_QUERIES");
+  if (!busy) console.error("clickhouse", res.status, text.length, text.slice(0, 300));
   const timeout = !text.trim() || text.includes("TIMEOUT_EXCEEDED");
-  const e = new Error(timeout ? `This search would take more than ${TIME_LIMIT} seconds over the whole archive.` : "database error");
+  const e = new Error(timeout ? `This search would take more than ${TIME_LIMIT} seconds over the whole archive.` : busy ? "The archive is busy; try again in a few seconds." : "database error");
   e.timeout = timeout;
+  e.busy = busy;
   throw e;
 }
 

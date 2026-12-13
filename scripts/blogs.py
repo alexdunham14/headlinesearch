@@ -62,7 +62,7 @@ seen, later versions are the edits, timed by seen.
   scripts/blogs.py run [--platform substack|medium|wordpress] [--dry-run] [--limit N]
   scripts/blogs.py site SUBDOMAIN|URL           # one Substack publication's first archive page, printed
   scripts/blogs.py leaderboards [--dry-run]      # sweep Substack's category leaderboards into blogs.sites
-  scripts/blogs.py catchup substack [--since 2026-09-01] [--limit N] [--rate R]
+  scripts/blogs.py catchup substack --since 2026-11-05 [--from 2026-09-01] [--limit N] [--rate R]
   scripts/blogs.py history substack [--since 2025-09-13] [--from 2018-01-01] [--limit N] [--unfetched] [--rate R]
   scripts/blogs.py history medium --from 2019-01-01 [--to 2026-09-01] [--limit N]
 
@@ -1136,11 +1136,13 @@ def history_substack(cfg, since, date_from, limit=None, dry_run=False, unfetched
     print(f"substack history: walked {n_done} publications", flush=True)
 
 
-def catchup_substack(cfg, since, limit=None, dry_run=False, rate=None):
-    """Read every publication that has posted since it was last read, back to
-    that reading, or to `since` if it never was. For after a stretch in which
-    the hourly run could not read: that run only returns to a publication
-    when it posts again, and this reads the ones that have not.
+def catchup_substack(cfg, since, date_from, limit=None, dry_run=False, rate=None):
+    """Read every publication that has posted on or after `since` and not been
+    read since it did, back to its last reading, or to date_from if it never
+    was. For after a stretch in which the hourly run could not read: that run
+    only returns to a publication when it posts again, and this reads the
+    ones that have not. `since` is when the stretch began; the history walks
+    do not mark the sites they read, so an earlier day repeats their work.
 
     Resumable without a bookmark, because a publication read here is no
     longer behind. Runs beside the hourly run: each batch's rows are loaded
@@ -1170,7 +1172,7 @@ def catchup_substack(cfg, since, limit=None, dry_run=False, rate=None):
                 continue
             seen = utcnow()
             try:
-                label, got, site_log, updates = poll_site(site, row, read_back_to(row, since), limiter, robots, seen, MAX_HISTORY_PAGES, "index")
+                label, got, site_log, updates = poll_site(site, row, read_back_to(row, date_from), limiter, robots, seen, MAX_HISTORY_PAGES, "index")
             except Exception as e:  # one publication must not stop the walk
                 label, got, site_log, updates = "error", [], [], {"status": "error"}
                 site_log.append(fetch_row("substack", site, "catchup", "error", collect.Fetched(error=type(e).__name__ + ": " + str(e)[:200]), 0, seen))
@@ -1287,7 +1289,8 @@ def main():
     p.add_argument("--dry-run", action="store_true")
     p = sub.add_parser("catchup", help="read the publications that have posted since they were last read")
     p.add_argument("platform", choices=["substack"])
-    p.add_argument("--since", default="2026-09-01", help="how far back to read one never read before (default: where the blogs start on the site)")
+    p.add_argument("--since", required=True, help="publications that have posted on or after this day: when the trouble began")
+    p.add_argument("--from", dest="date_from", default="2026-09-01", help="how far back to read one never read before (default: where the blogs start on the site)")
     p.add_argument("--limit", type=int)
     p.add_argument("--rate", type=float, help="requests a second, below the configured rate when the hourly run is going too")
     p.add_argument("--dry-run", action="store_true")
@@ -1316,7 +1319,7 @@ def main():
         return
     if a.cmd == "catchup":
         try:
-            catchup_substack(cfg["substack"], parse_date(a.since), limit=a.limit, dry_run=a.dry_run, rate=a.rate)
+            catchup_substack(cfg["substack"], parse_date(a.since), parse_date(a.date_from), limit=a.limit, dry_run=a.dry_run, rate=a.rate)
         except Refused as e:
             sys.exit(str(e))
         return

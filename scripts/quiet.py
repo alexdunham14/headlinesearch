@@ -5,6 +5,7 @@ issue when there is something new; that issue is the alert.
 
   scripts/quiet.py snapshot            # today's sites from the public API into data/quiet/snapshots/
   scripts/quiet.py report              # compare the snapshots, write data/quiet.json and data/quiet/report.md
+  scripts/quiet.py collectors          # the same question of our own collections, the feeds and the blogs
   scripts/quiet.py seed weekly.tsv current.tsv   # synthetic weekly snapshots from the database, once
 
 Why: sessions/2026-09-12-gdelt-source-coverage.md in the root repo. GDELT
@@ -25,6 +26,15 @@ currently flagged with the week it was first flagged, and a site that
 recovers drops out. Sites that stopped on the same day are grouped in the
 report, since a group stopping together is a publisher's wall going up.
 
+`collectors` asks it of what the site collects itself. From 2026-11-05
+Substack refused every request of the blog collector and nobody knew for 38
+days: each run ended normally, and Medium kept the blogs' newest date fresh.
+So each blog platform is judged apart (stopped: nothing for four days;
+thinning: the sites seen in the last week under a third of the median of the
+weeks before), and each outlet of the news feeds (dark: nothing for a week,
+though it had given 200 headlines or more). Each is reported once, like the
+rest. data/quiet/collectors.json keeps the flags and the weekly counts.
+
 The snapshots are TSV (domain, rows, last day), one file a week, the
 sixteen newest kept in the tree (git has the rest). The API lists sites by
 first letter, 10,000 a letter, alphabetically; every letter is under that
@@ -43,7 +53,15 @@ ROOT = os.path.dirname(HERE)
 SNAPDIR = os.path.join(ROOT, "data", "quiet", "snapshots")
 QUIET = os.path.join(ROOT, "data", "quiet.json")
 REPORT = os.path.join(ROOT, "data", "quiet", "report.md")
+COLLECTORS = os.path.join(ROOT, "data", "quiet", "collectors.json")
+COLLECTORS_REPORT = os.path.join(ROOT, "data", "quiet", "collectors.md")
 API = "https://newsheadlinesearch.com/api/sources?letter="
+# Letters read for the blogs: "m" has medium.com and some 9,000 Substack
+# sites, enough to judge a platform by without asking for all 120,000.
+BLOG_LETTERS = "am"
+STOPPED_DAYS = 4
+FEED_DARK_DAYS = 7
+FEED_MIN_ROWS = 200
 MIN_ROWS = 5000
 KEEP = 16
 DARK_DAYS = 14
@@ -56,13 +74,17 @@ def today():
     return dt.date.today()
 
 
+def ask(letter, src=""):
+    url = API + letter + (f"&src={src}" if src else "")
+    req = urllib.request.Request(url, headers={"User-Agent": "headlinesearch quiet.py (+https://newsheadlinesearch.com)"})
+    with urllib.request.urlopen(req, timeout=120) as r:
+        return json.load(r)["sources"]
+
+
 def snapshot():
     rows = {}
     for letter in "abcdefghijklmnopqrstuvwxyz0":
-        req = urllib.request.Request(API + letter, headers={"User-Agent": "headlinesearch quiet.py (+https://newsheadlinesearch.com)"})
-        with urllib.request.urlopen(req, timeout=120) as r:
-            body = json.load(r)
-        for domain, n, first, last in body["sources"]:
+        for domain, n, first, last in ask(letter):
             if n >= MIN_ROWS:
                 rows[domain] = (n, last)
     os.makedirs(SNAPDIR, exist_ok=True)
@@ -158,6 +180,55 @@ def report():
     print(f"NEW={len(new)}")
 
 
+def collectors():
+    day = today()
+    age = lambda last: (day - dt.date.fromisoformat(last)).days
+    prev = json.load(open(COLLECTORS)) if os.path.exists(COLLECTORS) else {}
+    weeks, flags = prev.get("weeks", {}), {}
+    # The blogs, platform by platform. A site on both counts for neither, and
+    # a post dated in the future says nothing about today.
+    newest, active = {}, collections.Counter()
+    for letter in BLOG_LETTERS:
+        for domain, n, first, last, kind in ask(letter, "blogs"):
+            if "," in kind or age(last) < 0:
+                continue
+            newest[kind] = max(newest.get(kind, last), last)
+            active[kind] += age(last) <= 7
+    for kind in ("substack", "medium"):
+        if kind not in newest:
+            flags[kind] = {"why": "missing", "last": ""}
+            continue
+        before = sorted(weeks.get(kind, {}).values())
+        median = before[len(before) // 2] if len(before) >= 3 else 0
+        if age(newest[kind]) >= STOPPED_DAYS:
+            flags[kind] = {"why": "stopped", "last": newest[kind]}
+        elif active[kind] * 3 < median:
+            flags[kind] = {"why": f"thinning: {active[kind]} sites this week, {median} usually", "last": newest[kind]}
+        else:
+            # Only a week that passed is a baseline for the next ones.
+            weeks.setdefault(kind, {})[f"{day:%Y-%m-%d}"] = active[kind]
+            weeks[kind] = dict(sorted(weeks[kind].items())[-8:])
+    for letter in "abcdefghijklmnopqrstuvwxyz0":
+        for domain, n, first, last, kind in ask(letter, "feeds"):
+            if n >= FEED_MIN_ROWS and age(last) >= FEED_DARK_DAYS:
+                flags[domain] = {"why": "dark", "last": last, "rows": n}
+    old = prev.get("flags", {})
+    for k, f in flags.items():
+        f["since"] = old.get(k, {}).get("since", f"{day:%Y-%m-%d}")
+    new, back = [k for k in flags if k not in old], sorted(k for k in old if k not in flags)
+    json.dump({"day": f"{day:%Y-%m-%d}", "flags": flags, "weeks": weeks}, open(COLLECTORS, "w"), indent=1)
+    lines = [f"Week of {day:%Y-%m-%d}: {len(new)} newly quiet, {len(flags)} quiet in all, {len(back)} recovered.", ""]
+    if flags:
+        lines += ["| | what | last | reported |", "|---|---|---|---|"]
+        lines += [f"| {'**' + k + '**' if k in new else k} | {f['why']} | {f['last']} | {f['since']} |" for k, f in sorted(flags.items(), key=lambda kv: (kv[0] not in new, kv[1]["last"]))]
+    if back:
+        lines += ["", "Recovered: " + ", ".join(back)]
+    lines += ["", "New ones in bold. What the server's own log says: `journalctl -u blogs` or `-u collect` on the box."]
+    open(COLLECTORS_REPORT, "w").write("\n".join(lines) + "\n")
+    print("\n".join(lines))
+    print(f"NEW={len(new)}")
+
+
 def seed(weekly_path, current_path):
     """Synthetic weekly snapshots from the database, for the weeks before the
     first real one. weekly.tsv: domain, Monday, rows that week, last day
@@ -205,6 +276,8 @@ def main():
         snapshot()
     elif cmd == "report":
         report()
+    elif cmd == "collectors":
+        collectors()
     elif cmd == "seed" and len(sys.argv) == 4:
         seed(sys.argv[2], sys.argv[3])
     else:

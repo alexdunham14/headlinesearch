@@ -1,0 +1,51 @@
+{
+ "day": "2026-12-13",
+ "flags": {
+  "substack": {
+   "why": "stopped",
+   "last": "2026-11-05",
+   "since": "2026-12-13"
+  },
+  "ctinsider.com": {
+   "why": "dark",
+   "last": "2026-11-20",
+   "rows": 1071,
+   "since": "2026-12-13"
+  },
+  "detroitnews.com": {
+   "why": "dark",
+   "last": "2026-11-30",
+   "rows": 5034,
+   "since": "2026-12-13"
+  },
+  "guardian.ng": {
+   "why": "dark",
+   "last": "2026-10-26",
+   "rows": 7462,
+   "since": "2026-12-13"
+  },
+  "monitor.co.ug": {
+   "why": "dark",
+   "last": "2026-12-02",
+   "rows": 4281,
+   "since": "2026-12-13"
+  },
+  "reuters.com": {
+   "why": "dark",
+   "last": "2026-10-26",
+   "rows": 19748,
+   "since": "2026-12-13"
+  },
+  "urdupoint.com": {
+   "why": "dark",
+   "last": "2026-11-10",
+   "rows": 12509,
+   "since": "2026-12-13"
+  }
+ },
+ "weeks": {
+  "medium": {
+   "2026-12-13": 1
+  }
+ }
+}

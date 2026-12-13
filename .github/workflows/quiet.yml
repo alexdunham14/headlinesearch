@@ -23,6 +23,15 @@ jobs:
         run: |
           scripts/quiet.py report | tee /tmp/quiet.txt
           echo "new=$(tail -n 1 /tmp/quiet.txt | cut -d= -f2)" >> "$GITHUB_OUTPUT"
+      # The site's own collectors, through the same public API: has a blog
+      # platform or a news feed stopped? Not allowed to lose the GDELT report.
+      - name: Check our own collectors
+        id: collectors
+        continue-on-error: true
+        shell: bash     # with pipefail, so that tee does not hide a failure
+        run: |
+          scripts/quiet.py collectors | tee /tmp/collectors.txt
+          echo "new=$(tail -n 1 /tmp/collectors.txt | cut -d= -f2)" >> "$GITHUB_OUTPUT"
       - name: Commit the snapshot and the report
         run: |
           git config user.name "headlinesearch bot"
@@ -36,3 +45,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh issue create --title "Outlets quiet in GDELT. $(head -n 1 data/quiet/report.md | sed 's/\.$//')" --body-file data/quiet/report.md
+      - name: Open an issue if one of our collectors went quiet
+        if: steps.collectors.outputs.new != '0' && steps.collectors.outputs.new != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create --title "Our collectors gone quiet. $(head -n 1 data/quiet/collectors.md | sed 's/\.$//')" --body-file data/quiet/collectors.md
+      - name: Fail if the collectors could not be checked
+        if: steps.collectors.outcome == 'failure'
+        run: exit 1

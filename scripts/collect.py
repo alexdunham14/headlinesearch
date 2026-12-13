@@ -472,6 +472,11 @@ BLOX_RE = re.compile(r"/search/\?f=rss|/tncms/")
 # after the night of 09-16 had 23% of the group's fetches answer 429 (10% the
 # night before). A run's BLOX queue is about ten minutes.
 BLOX_GAP = 8
+# Seconds between requests to a host that has asked for fewer. From 2026-11-30
+# rss.politico.com answered 429 and then 403 to all but the first few of its
+# fifteen feeds, asked for one straight after another; twelve seconds apart,
+# all fifteen answer (2026-12-13).
+HOST_GAP = {"blox": BLOX_GAP, "rss.politico.com": 12}
 
 
 def load_feeds(path=FEEDS_PATH):
@@ -520,8 +525,8 @@ def run(feeds, dry_run=False, workers=8):
     def host_batch(fs):
         out = []
         for i, f in enumerate(fs):
-            if i and f["group"] == "blox":
-                time.sleep(BLOX_GAP)
+            if i and f["group"] in HOST_GAP:
+                time.sleep(HOST_GAP[f["group"]])
             out.append(one_feed(f, cond, robots))
         return out
 
@@ -598,7 +603,12 @@ def main():
         feeds = [f for f in feeds if f["domain"] == a.domain]
     if not feeds:
         sys.exit("no feeds")
-    run(feeds, dry_run=a.dry_run, workers=a.workers)
+    results = run(feeds, dry_run=a.dry_run, workers=a.workers)
+    # One outlet's wall is the log's business; half of them failing at once is
+    # ours, and has to end the run as a failure to be seen.
+    good = sum(1 for r in results if r[1] in ("ok", "304"))
+    if len(results) >= 20 and good < len(results) / 2:
+        sys.exit(f"only {good} of {len(results)} feeds could be read")
 
 
 if __name__ == "__main__":

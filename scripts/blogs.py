@@ -13,8 +13,10 @@ writer list has to be maintained because the platform publishes one:
   Each publication's public archive API (/api/v1/archive?sort=new, the JSON
   its own archive page uses; not disallowed by robots.txt) gives the title,
   subtitle, time, type, audience (free or paid), language, author, word
-  count and reactions of its posts, 23 on the first page and 50 a page
-  after, back to the first post. Publications on their own domain (the
+  count and reactions of its posts, at most 25 a page, with a cursor for
+  the next page, back to the first post. (Until 2026-11-05 it paged by
+  offset, 50 at a time. The day that changed every request was answered
+  400 and nothing was collected for 38 days; see Refused.) Publications on their own domain (the
   biggest ones: Slow Boring, Astral Codex Ten, The Bulwark) are not in the
   index; their subdomain redirects. Substack's category leaderboards
   (/api/v1/category/public/ID/all, 33 categories, about 22 pages of 25)
@@ -60,18 +62,25 @@ seen, later versions are the edits, timed by seen.
   scripts/blogs.py run [--platform substack|medium|wordpress] [--dry-run] [--limit N]
   scripts/blogs.py site SUBDOMAIN|URL           # one Substack publication's first archive page, printed
   scripts/blogs.py leaderboards [--dry-run]      # sweep Substack's category leaderboards into blogs.sites
+  scripts/blogs.py catchup substack [--since 2026-09-01] [--limit N] [--rate R]
   scripts/blogs.py history substack [--since 2025-09-13] [--from 2018-01-01] [--limit N] [--unfetched] [--rate R]
   scripts/blogs.py history medium --from 2019-01-01 [--to 2026-09-01] [--limit N]
 
 `run` is what the timer calls: Substack's index every run, the leaderboard
 sweep when a week has passed, Medium's index when its interval has passed,
 WordPress if enabled. The history walks are run by hand under nohup on
-the box and are resumable (blogs.history, blogs.files).
+the box and are resumable (blogs.history, blogs.files). So is the catch-up,
+which reads the publications that have posted since they were last read:
+what to run after a stretch in which fetching failed.
+
+`run` exits 1, after doing the other platforms, when a platform refuses
+nearly everything it is asked: that is a changed API, not a bad hour.
 
 Environment: CH_URL (default http://127.0.0.1:8123), CH_USER, CH_PASSWORD.
 """
 
 import argparse
+import base64
 import concurrent.futures
 import datetime as dt
 import html
@@ -91,8 +100,19 @@ from collect import ch, fetch, classify, clean_title, norm_url, parse_date, utcn
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CONFIG_PATH = os.path.join(HERE, "blogs.json")
-ARCHIVE_PAGE = 50            # what the archive API allows; the first page answers 23 whatever is asked
-MAX_HISTORY_PAGES = 400      # 20,000 posts: a guard, not a target
+ARCHIVE_PAGE = 25            # the most the archive API allows; more is answered 400
+MAX_HISTORY_PAGES = 800      # 20,000 posts: a guard, not a target
+EPOCH = dt.datetime(1970, 1, 1)
+# A batch of at least this many publications of which fewer than this share
+# could be read means the platform is refusing the request itself.
+REFUSED_MIN, REFUSED_SHARE = 50, 0.1
+
+
+class Refused(Exception):
+    """A platform answered nearly every request in a batch with an error.
+    Raised so that the run stops asking, and fails where systemd shows it:
+    from 2026-11-05 to 2026-12-13 Substack answered 400 to 1.6 million
+    requests while every run was logged as a success."""
 LEADERBOARD_MAX_PAGES = 60
 
 
@@ -312,16 +332,21 @@ def load_sites(platform):
 
 
 def load_site_rows(platform, sites):
-    """The full blogs.sites rows of the named sites, as dicts, through the
-    queue table (a list of thousands does not fit a query URL)."""
+    """The full blogs.sites rows of the named sites, as dicts: through the
+    queue table, since a list of thousands does not fit a query URL, or for a
+    short list without it, so that a walk beside the hourly run does not
+    empty the table under it."""
     out = {}
     sites = list(sites)
     if not sites:
         return out
-    ch("TRUNCATE TABLE blogs.queue")
-    ch("INSERT INTO blogs.queue FORMAT JSONEachRow", rows_to_json([{"site": s} for s in sites]))
+    queued = len(sites) > 100
+    if queued:
+        ch("TRUNCATE TABLE blogs.queue")
+        ch("INSERT INTO blogs.queue FORMAT JSONEachRow", rows_to_json([{"site": s} for s in sites]))
+    which = "SELECT site FROM blogs.queue" if queued else ", ".join(sql_str(x) for x in sites)
     q = (f"SELECT {', '.join(SITE_COLS)} FROM blogs.sites FINAL WHERE platform = '{platform}' "
-         f"AND site IN (SELECT site FROM blogs.queue) FORMAT JSONEachRow")
+         f"AND site IN ({which}) FORMAT JSONEachRow")
     for line in ch(q).splitlines():
         if not line.strip():
             continue
@@ -331,7 +356,8 @@ def load_site_rows(platform, sites):
         row["robots_checked"] = parse_date(row["robots_checked"]) or dt.datetime(1970, 1, 1)
         row["subscribers"] = int(row["subscribers"] or 0)
         out[row["site"]] = row
-    ch("TRUNCATE TABLE blogs.queue")
+    if queued:
+        ch("TRUNCATE TABLE blogs.queue")
     return out
 
 
@@ -479,8 +505,18 @@ FORMAT TSV"""
     return every
 
 
-def archive_url(base_url, offset=0, limit=ARCHIVE_PAGE):
-    return f"{base_url.rstrip('/')}/api/v1/archive?sort=new&offset={offset}&limit={limit}"
+def archive_url(base_url, cursor="", limit=ARCHIVE_PAGE):
+    url = f"{base_url.rstrip('/')}/api/v1/archive?sort=new&limit={limit}"
+    return url + "&cursor=" + urllib.parse.quote(cursor) if cursor else url
+
+
+def cursor_before(when):
+    """The archive API's cursor for the posts older than `when`: its cursors
+    are the last post's date as base64 JSON, so a walk can be resumed from a
+    date. A second is added because the bookmark keeps whole seconds; a post
+    read twice is stored once."""
+    when = when + dt.timedelta(seconds=1)
+    return base64.b64encode(json.dumps({"post_date": when.strftime("%Y-%m-%dT%H:%M:%S.000Z")}, separators=(",", ":")).encode()).decode()
 
 
 def archive_posts(base_url, posts, site, seen, source):
@@ -512,23 +548,24 @@ def archive_posts(base_url, posts, site, seen, source):
     return rows
 
 
-def read_archive(base_url, offset, limiter, robots, etag=""):
-    """One archive page: (label, posts, fetched). robots is checked on the
-    base URL's host; a redirect to a custom domain is followed as it is."""
-    url = archive_url(base_url, offset)
+def read_archive(base_url, cursor, limiter, robots, etag=""):
+    """One archive page: (label, posts, fetched, next cursor). robots is
+    checked on the base URL's host; a redirect to a custom domain is followed
+    as it is. The next cursor is empty on the last page."""
+    url = archive_url(base_url, cursor)
     if robots is not None and not robots.allowed(url):
-        return ("robots", [], collect.Fetched(url=url))
+        return ("robots", [], collect.Fetched(url=url), "")
     limiter.wait()
     f = fetch(url, etag=etag)
     label = classify(f)
     if label == "ok":
         d = json_body(f)
-        if d is None or not isinstance(d, list):
-            return ("parse", [], f)
-        return ("ok", d, f)
+        if not isinstance(d, dict) or not isinstance(d.get("posts"), list):
+            return ("parse", [], f, "")
+        return ("ok", d["posts"], f, d.get("nextCursor") or "")
     if f.status == 403 and b"invited" in f.body[:300]:
-        return ("blocked", [], f)
-    return (label, [], f)
+        return ("blocked", [], f, "")
+    return (label, [], f, "")
 
 
 def poll_site(site, row, since, limiter, robots, seen, pages_per_site, mode):
@@ -540,17 +577,17 @@ def poll_site(site, row, since, limiter, robots, seen, pages_per_site, mode):
     site row)."""
     base = row.get("base_url") or f"https://{site}.substack.com"
     log, updates = [], {}
-    rows, offset, pages, newest = [], 0, 0, row.get("lastmod") or dt.datetime(1970, 1, 1)
-    source = archive_url(base, 0, 0).split("?")[0]
+    rows, cursor, pages, newest = [], "", 0, row.get("lastmod") or EPOCH
+    source = archive_url(base).split("?")[0]
     while pages < pages_per_site:
-        etag = row.get("etag", "") if mode == "custom" and offset == 0 else ""
-        label, posts, f = read_archive(base, offset, limiter, robots, etag=etag)
+        etag = row.get("etag", "") if mode == "custom" and not pages else ""
+        label, posts, f, following = read_archive(base, cursor, limiter, robots, etag=etag)
         log.append(fetch_row("substack", site, "archive", label, f, len(posts), seen))
         if label == "304":
             return ("304", [], log, {"status": "304"})
         if label != "ok":
             return (label, rows, log, {"status": label})
-        if offset == 0:
+        if not pages:
             if mode == "custom":
                 updates["etag"] = f.etag or ""
             if f.url and host_of(f.url) != host_of(base):
@@ -568,11 +605,28 @@ def poll_site(site, row, since, limiter, robots, seen, pages_per_site, mode):
             newest = max(newest, max(dates))
         oldest = min(dates) if dates else None
         # Page on only when the whole page is newer than what we had.
-        if oldest is None or oldest <= since or len(posts) < 10:
+        if oldest is None or oldest <= since or not following:
             break
-        offset += len(posts)
+        cursor = following
     updates.update({"status": "ok", "lastmod": newest, "fetched": seen})
     return ("ok", rows, log, updates)
+
+
+def read_back_to(row, never):
+    """How far back a publication's archive has to be read: to the newest
+    post we had, or to the last time it was read if that is earlier, which it
+    is when the fetches since then failed (a failure moves lastmod on too, so
+    that a dead publication is not asked for every hour for ever). `never` is
+    the answer for one that has never been read."""
+    fetched = row.get("fetched") or EPOCH
+    return min(row.get("lastmod") or EPOCH, fetched) if fetched > EPOCH else never
+
+
+def refused(labels):
+    """Is this batch's outcome a platform refusing the request itself?
+    Being told to slow down is not, nor is a publication skipped."""
+    tried = [x for x in labels if x not in ("skipped", "http 429", "robots")]
+    return len(tried) >= REFUSED_MIN and sum(x in ("ok", "304") for x in tried) < REFUSED_SHARE * len(tried)
 
 
 def run_substack(cfg, dry_run=False, limit=None):
@@ -622,9 +676,7 @@ def run_substack(cfg, dry_run=False, limit=None):
         site, row, mode, index_lastmod = item
         if too_many.is_set():
             return site, row, "skipped", [], [], None
-        # Page back only to what we had, or to the first-run horizon for a
-        # publication never fetched: the history walk does the rest.
-        since = max(row.get("lastmod") or dt.datetime(1970, 1, 1), horizon)
+        since = read_back_to(row, horizon)
         try:
             label, rows, site_log, updates = poll_site(site, row, since, limiter, robots, seen, pages_per_site, mode)
         except Exception as e:  # one publication must not stop the run
@@ -655,6 +707,13 @@ def run_substack(cfg, dry_run=False, limit=None):
         fetch log rows with the new-row counts, their site rows. A run
         that dies loses at most one batch."""
         rows, keyed, blog, site_rows = [], set(), [], []
+        if refused([b[2] for b in batch]):
+            # The sites' rows are left as they were, so they are queued again.
+            too_many.set()
+            if not dry_run:
+                log_fetches([r for b in batch for r in b[4]])
+            common = max((b[2] for b in batch), key=[b[2] for b in batch].count)
+            raise Refused(f"substack: {common} to nearly all of a batch of {len(batch)}; run stopped after {total['done']} of {len(queue)} publications")
         for site, row, label, site_rows_, site_log, updates in batch:
             counts[label] += 1
             blog.extend(site_log)
@@ -1003,8 +1062,9 @@ def history_substack(cfg, since, date_from, limit=None, dry_run=False, unfetched
     catch-up that makes the blogs complete from a start date: with --since
     and --from both that date, every publication that posted after it and
     was never read is read back to it. A walk that stops at date_from is
-    not marked done, so a later, deeper walk resumes from the offset
-    reached instead of skipping the publication."""
+    not marked done, so a later, deeper walk resumes from the oldest post
+    reached instead of skipping the publication. (The bookmark's offset is
+    only a count of posts read since 2026-12-13: the API has no offsets.)"""
     seen = utcnow()
     state = load_sites("substack")
     q = "SELECT site, offset, done, oldest, pages FROM blogs.history FINAL WHERE platform = 'substack' FORMAT TSV"
@@ -1034,11 +1094,12 @@ def history_substack(cfg, since, date_from, limit=None, dry_run=False, unfetched
 
     for site in todo:
         base = state[site].base_url or f"https://{site}.substack.com"
-        source = archive_url(base, 0, 0).split("?")[0]
+        source = archive_url(base).split("?")[0]
         mark = marks.get(site, {"offset": 0, "done": 0, "oldest": None, "pages": 0})
         offset, pages, oldest, done, keyed = mark["offset"], mark["pages"], mark["oldest"], 0, set()
+        cursor = cursor_before(oldest) if oldest and oldest > EPOCH else ""
         while pages < MAX_HISTORY_PAGES:
-            label, posts, f = read_archive(base, offset, limiter, robots)
+            label, posts, f, cursor = read_archive(base, cursor, limiter, robots)
             log.append(fetch_row("substack", site, "history", label, f, len(posts), seen))
             if label != "ok":
                 if label in ("blocked", "http 404", "http 410", "robots"):
@@ -1062,6 +1123,9 @@ def history_substack(cfg, since, date_from, limit=None, dry_run=False, unfetched
             if dates and min(dates) < date_from:
                 done = 0 if unfetched else 1
                 break
+            if not cursor:
+                done = 1
+                break
         marks_out.append({"platform": "substack", "site": site, "offset": offset, "done": done,
                           "oldest": fmt(oldest) if oldest else "1970-01-01 00:00:00", "pages": pages, "updated": fmt(utcnow())})
         n_done += 1
@@ -1070,6 +1134,68 @@ def history_substack(cfg, since, date_from, limit=None, dry_run=False, unfetched
             print(f"  {n_done}/{len(todo)} {site} offset {offset} {'done' if done else 'more'}", flush=True)
     flush()
     print(f"substack history: walked {n_done} publications", flush=True)
+
+
+def catchup_substack(cfg, since, limit=None, dry_run=False, rate=None):
+    """Read every publication that has posted since it was last read, back to
+    that reading, or to `since` if it never was. For after a stretch in which
+    the hourly run could not read: that run only returns to a publication
+    when it posts again, and this reads the ones that have not.
+
+    Resumable without a bookmark, because a publication read here is no
+    longer behind. Runs beside the hourly run: each batch's rows are loaded
+    just before it is read, and one the hourly run has got to is dropped.
+    Longest silent first, those being the ones it is least likely to."""
+    def behind(r):
+        # The index's lastmod can trail the read that found the post.
+        return r["lastmod"] > r["fetched"] and r["lastmod"] >= since and r["status"] not in ("blocked", "robots", "http 404", "http 410")
+
+    state = load_sites("substack")
+    todo = [s for s, r in sorted(state.items(), key=lambda kv: kv[1].lastmod)
+            if behind({"lastmod": r.lastmod, "fetched": r.fetched, "status": r.status})]
+    del state
+    if limit:
+        todo = todo[:limit]
+    print(f"{fmt(utcnow())[:16]} substack catch-up: {len(todo)} publications have posted since they were last read", flush=True)
+    limiter = Limiter(rate or cfg.get("rate", 2), "substack catch-up")
+    size, counts, stored = 50, defaultdict(int), 0
+    for i in range(0, len(todo), size):
+        # One robots reading a batch: the walk lasts days, and RFC 9309 allows one.
+        robots = PlatformRobots(shared={".substack.com": "substack.com"})
+        fresh = load_site_rows("substack", todo[i:i + size])
+        rows, log, site_rows, labels = [], [], [], []
+        for site, row in fresh.items():
+            if not behind(row):
+                counts["read meanwhile"] += 1
+                continue
+            seen = utcnow()
+            try:
+                label, got, site_log, updates = poll_site(site, row, read_back_to(row, since), limiter, robots, seen, MAX_HISTORY_PAGES, "index")
+            except Exception as e:  # one publication must not stop the walk
+                label, got, site_log, updates = "error", [], [], {"status": "error"}
+                site_log.append(fetch_row("substack", site, "catchup", "error", collect.Fetched(error=type(e).__name__ + ": " + str(e)[:200]), 0, seen))
+            labels.append(label)
+            counts[label] += 1
+            rows += got
+            log += [{**r, "kind": "catchup"} for r in site_log]
+            if label == "http 429":
+                limiter.slow()      # still behind, so the next walk has it
+                continue
+            merged = {**row, **updates, "seen": seen, "lastmod": max(row["lastmod"], updates.get("lastmod") or EPOCH)}
+            site_rows.append(site_row("substack", site, **{k: v for k, v in merged.items() if k in SITE_COLS and k not in ("platform", "site")}))
+        if not dry_run:
+            log_fetches(log)
+        if refused(labels):
+            raise Refused(f"substack: nearly all of a batch of {len(labels)} refused; catch-up stopped")
+        if not dry_run:
+            keyed = {(r["site"], r["url"], r["title"]): r for r in rows}
+            store_posts(list(keyed.values()), "blogs.staging_history")
+            store_sites(site_rows)
+        stored += len(rows)
+        if (i // size) % 10 == 0 or i + size >= len(todo):
+            print(f"{fmt(utcnow())[:16]}   {min(i + size, len(todo))}/{len(todo)}, posts read {stored}, pace {1 / limiter.interval:.2g}/s, "
+                  + " ".join(f"{k}={v}" for k, v in sorted(counts.items())), flush=True)
+    print(f"{fmt(utcnow())[:16]} substack catch-up: finished", flush=True)
 
 
 # ---------------------------------------------------------------- wordpress
@@ -1159,6 +1285,12 @@ def main():
     p.add_argument("site", help="a subdomain, or a base URL")
     p = sub.add_parser("leaderboards", help="sweep Substack's category leaderboards into blogs.sites")
     p.add_argument("--dry-run", action="store_true")
+    p = sub.add_parser("catchup", help="read the publications that have posted since they were last read")
+    p.add_argument("platform", choices=["substack"])
+    p.add_argument("--since", default="2026-09-01", help="how far back to read one never read before (default: where the blogs start on the site)")
+    p.add_argument("--limit", type=int)
+    p.add_argument("--rate", type=float, help="requests a second, below the configured rate when the hourly run is going too")
+    p.add_argument("--dry-run", action="store_true")
     p = sub.add_parser("history", help="walk a platform's history; resumable")
     p.add_argument("platform", choices=["substack", "medium"])
     p.add_argument("--since", default=None, help="substack: publications active on or after this day (default 365 days ago)")
@@ -1173,7 +1305,7 @@ def main():
 
     if a.cmd == "site":
         base = a.site if a.site.startswith("http") else f"https://{a.site}.substack.com"
-        label, posts, f = read_archive(base, 0, Limiter(2), PlatformRobots(shared={".substack.com": "substack.com"}))
+        label, posts, f, _ = read_archive(base, "", Limiter(2), PlatformRobots(shared={".substack.com": "substack.com"}))
         print(f"{label} http={f.status} bytes={len(f.body)} posts={len(posts)} final={f.url} {f.error}")
         site = a.site if not a.site.startswith("http") else host_of(a.site)
         for r in archive_posts(base, posts, site, utcnow(), base):
@@ -1181,6 +1313,12 @@ def main():
         return
     if a.cmd == "leaderboards":
         run_leaderboards(cfg["substack"], dry_run=a.dry_run)
+        return
+    if a.cmd == "catchup":
+        try:
+            catchup_substack(cfg["substack"], parse_date(a.since), limit=a.limit, dry_run=a.dry_run, rate=a.rate)
+        except Refused as e:
+            sys.exit(str(e))
         return
     if a.cmd == "history":
         if a.platform == "substack":
@@ -1193,6 +1331,7 @@ def main():
         return
 
     platforms = [a.platform] if a.platform else [p for p in ("substack", "medium", "wordpress") if cfg.get(p, {}).get("enabled")]
+    failed = []
     for name in platforms:
         c = cfg.get(name, {})
         if name == "substack":
@@ -1203,11 +1342,17 @@ def main():
                 last = last_fetch("substack", "leaderboards-done")
                 if last is None or utcnow() - last > dt.timedelta(days=c["leaderboards_every_days"]):
                     run_leaderboards(c)
-            run_substack(c, dry_run=a.dry_run, limit=a.limit)
+            try:
+                run_substack(c, dry_run=a.dry_run, limit=a.limit)
+            except Refused as e:
+                print(f"{fmt(utcnow())[:16]} {e}", flush=True)
+                failed.append(name)
         elif name == "medium":
             run_medium(c, dry_run=a.dry_run, limit=a.limit, force=a.force)
         elif name == "wordpress":
             run_wordpress(c, dry_run=a.dry_run, limit=a.limit)
+    if failed:
+        sys.exit("refused: " + ", ".join(failed))
 
 
 if __name__ == "__main__":

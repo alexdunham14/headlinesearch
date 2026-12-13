@@ -1,11 +1,6 @@
 {
  "day": "2026-12-13",
  "flags": {
-  "substack": {
-   "why": "stopped",
-   "last": "2026-11-05",
-   "since": "2026-12-13"
-  },
   "ctinsider.com": {
    "why": "dark",
    "last": "2026-11-20",
@@ -46,6 +41,9 @@
  "weeks": {
   "medium": {
    "2026-12-13": 1
+  },
+  "substack": {
+   "2026-12-13": 30
   }
  }
 }

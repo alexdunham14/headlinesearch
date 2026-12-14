@@ -329,7 +329,8 @@ else). Nothing on the site reads it yet. It never fetches an article page.
   Reuters and the Journal publish open news sitemaps but their robots.txt
   turns unnamed bots away from everything, with a notice that automated
   collection needs written consent, and Alex chose on 2026-09-13 to collect
-  them. Four sites GDELT still has (the Guardian,
+  them. Reuters is off since 2026-12-14: from 2026-10-26 it answered 401 to
+  every request, so its headlines here run from 2026-09-13 to that day. Four sites GDELT still has (the Guardian,
   the BBC, CNN, Fox) are in the list as controls, so what a sitemap yields
   can be measured against what GDELT saw of the same site.
   `scripts/discover.py` finds candidates for a list of sites: robots.txt's

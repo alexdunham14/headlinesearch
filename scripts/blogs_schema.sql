@@ -136,8 +136,9 @@ CREATE TABLE IF NOT EXISTS blogs.files (
 ENGINE = ReplacingMergeTree(seen)
 ORDER BY (platform, file);
 
--- The Substack history walk's bookmark per publication: the archive
--- offset reached, whether the walk hit the end, the oldest post date seen.
+-- The Substack history walk's bookmark per publication: how many posts it
+-- has read (an archive offset until 2026-11-05, when the API stopped having
+-- them; a walk now resumes from oldest), whether the walk hit the end, the oldest post date seen.
 CREATE TABLE IF NOT EXISTS blogs.history (
   platform LowCardinality(String),
   site     String,

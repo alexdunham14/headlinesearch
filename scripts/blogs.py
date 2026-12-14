@@ -738,8 +738,10 @@ def run_substack(cfg, dry_run=False, limit=None):
             store_posts(rows)
             if rows:
                 new_by, changed_by = counts_by_site("substack", seen, [b[0] for b in batch])
+            counted = set()     # on a publication's first page only, or the sums count it once a page
             for r in blog:
-                if r["kind"] == "archive":
+                if r["kind"] == "archive" and r["target"] not in counted:
+                    counted.add(r["target"])
                     r["new"], r["changed"] = new_by[r["target"]], changed_by[r["target"]]
             log_fetches(blog)
             store_sites(site_rows)

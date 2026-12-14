@@ -107,7 +107,9 @@ Three pieces, in three places.
    with eight queries at once and an hourly quota (20,000 queries, 7,200 s
    of query time; raised on 2026-09-14 from four and 1,800 s after a shared
    compare link on 2026-09-12 brought 1,772 queries in an hour, 390 of them
-   refused at the old cap). `server/setup.sh` turns a fresh Debian box
+   refused at the old cap; since 2026-12-13 the Worker asks again for up to
+   twelve seconds when the slots are taken, because a burst of 48 ordinary
+   searches still had 40 of them refused). `server/setup.sh` turns a fresh Debian box
    into this.
 3. **The site** on Cloudflare Workers: `index.html`, `styles.css`, `app.js`
    as static assets, `compare.html` and `compare.js` for compare mode,
@@ -336,7 +338,10 @@ else). Nothing on the site reads it yet. It never fetches an article page.
 - **Manners.** A truthful User-Agent naming the site; robots.txt fetched
   with it and obeyed (except as above), and per RFC 9309 a robots.txt that answers 5xx or not
   at all means no fetch that run; conditional requests, so an unchanged
-  feed costs a 304; one request in flight per host; nothing that gets round
+  feed costs a 304; one request in flight per host, and a pause between
+  them where a host has asked for fewer (`HOST_GAP`: TownNews's platform,
+  and rss.politico.com, which from 2026-11-30 refused most of its fifteen
+  feeds asked for back to back); nothing that gets round
   a wall, so a challenge page, a 401 or a 403 is logged and the feed is
   tried again next hour.
 - **Headline edits.** A feed and a sitemap both show a URL's current title
@@ -384,6 +389,13 @@ else). Nothing on the site reads it yet. It never fetches an article page.
   own token. The history was seeded from the database on 2026-09-13 with
   twelve synthetic weekly snapshots so the first real week had a
   baseline.
+- **And on our own collectors going quiet,** since 2026-12-13, in the same
+  workflow: `scripts/quiet.py collectors` asks the same public API when each
+  blog platform and each news feed last gave anything, and opens an issue
+  when one has newly stopped. Before that nothing did: Substack refused every
+  request for 38 days (below), and Reuters' sitemap had been answering 401
+  since 2026-10-26. `collect.py` and `blogs.py` also exit 1 when nearly
+  everything they ask for is refused, so systemd shows it.
 - **Common Crawl, looked at and set aside** (`scripts/ccsample.py` streams a
   few of CC-NEWS's WARC files and keeps URL, time and title). The news crawl
   is about 330,000 pages a day from 12,000 sites, most of them not
@@ -413,8 +425,12 @@ GDELT's and from the news collector's. The root repo's
   API (`/api/v1/archive?sort=new`, the JSON its own archive page uses, not
   disallowed by robots.txt): title, subtitle, time, type (newsletter or
   podcast), audience (free or paid), language, author, word count,
-  reactions, comments, restacks and tags, 23 posts on the first page and
-  50 a page after. Publications on their own domain, which are the biggest
+  reactions, comments, restacks and tags, at most 25 posts a page, each page
+  giving the cursor for the next. (On 2026-11-05 the API went over to
+  cursors and that limit without notice, and answered 400 to the offset and
+  the 50 we sent. Nothing was stored from Substack until 2026-12-13, while
+  every run ended normally after some 5,000 refusals. A batch of 200 nearly
+  all refused now ends the run as a failure.) Publications on their own domain, which are the biggest
   (Slow Boring, Astral Codex Ten, The Bulwark, The Free Press), are not in
   the index and their subdomain merely redirects; the category
   leaderboards (`/api/v1/category/public/ID/all`, 33 categories of about
@@ -472,7 +488,7 @@ GDELT's and from the news collector's. The root repo's
   version, exactly as in `collect.headlines`: version 1 is the title as
   first seen, the rest are the edits, timed by `seen`.
 - **History.** `scripts/blogs.py history substack` walks publications'
-  archives back to a date, most recently active first, 50 posts a request,
+  archives back to a date, most recently active first, 25 posts a request,
   resumable through `blogs.history`; about 190,000 publications posted in
   the last year, so a full walk is days at two requests a second, and it
   has not been started. `scripts/blogs.py history medium --from
@@ -488,6 +504,14 @@ GDELT's and from the news collector's. The root repo's
   were never fetched (about 41,000, since the hourly run reads a
   publication only once its last post moves), each read back to that day
   and not marked done, so a deeper walk later carries on from there.
+- **After a stretch of failing.** The hourly run reads a publication back to
+  when it was last read, so a gap fills as publications post again.
+  `scripts/blogs.py catchup substack --since DAY` reads the ones that have
+  not, DAY being when the trouble began: no bookmark, since a publication it
+  has read is no longer behind, so it can be stopped and started. The one
+  for 2026-11-05 (130,655 publications, about five days at 0.3 a second) was
+  started on 2026-12-13 as the transient unit `blogs-catchup`; `journalctl
+  -u blogs-catchup` shows where it is, and a reboot ends it.
 - **Checking on it.** `blogs.fetches` has a row per request with the label;
   `blogs.sites` the state of every publication; `journalctl -u blogs` each
   run's one-line summary per platform, with a progress line every 200

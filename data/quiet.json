@@ -1,5 +1,5 @@
 {
- "day": "2026-12-13",
+ "day": "2026-12-15",
  "sites": {
   "chiangraitimes.com": {
    "why": "dark",
@@ -20,21 +20,13 @@
   "dailyridge.com": {
    "why": "thinning",
    "baseline": 200,
-   "recent": 32,
-   "last": "2026-12-13",
-   "rows": 21144,
+   "recent": 31,
+   "last": "2026-12-14",
+   "rows": 21148,
    "since": "2026-12-07"
   },
-  "dailytrust.com": {
-   "why": "dark",
-   "baseline": 174,
-   "recent": 0,
-   "last": "2026-11-02",
-   "rows": 73213,
-   "since": "2026-11-16"
-  },
   "english.pravda.ru": {
-   "why": "thinning",
+   "why": "dark",
    "baseline": 600,
    "recent": 16,
    "last": "2026-11-30",
@@ -44,10 +36,18 @@
   "financialcontent.com": {
    "why": "thinning",
    "baseline": 220,
-   "recent": 5,
+   "recent": 4,
    "last": "2026-12-12",
    "rows": 222695,
    "since": "2026-11-30"
+  },
+  "foxwilmington.com": {
+   "why": "dark",
+   "baseline": 167,
+   "recent": 8,
+   "last": "2026-11-30",
+   "rows": 42922,
+   "since": "2026-12-15"
   },
   "freerepublic.com": {
    "why": "dark",
@@ -68,7 +68,7 @@
   "indiankanoon.org": {
    "why": "thinning",
    "baseline": 775,
-   "recent": 131,
+   "recent": 98,
    "last": "2026-12-11",
    "rows": 83830,
    "since": "2026-12-13"
@@ -76,9 +76,9 @@
   "manilatimes.net": {
    "why": "thinning",
    "baseline": 3637,
-   "recent": 567,
-   "last": "2026-12-13",
-   "rows": 420953,
+   "recent": 560,
+   "last": "2026-12-14",
+   "rows": 421089,
    "since": "2026-12-13"
   },
   "middleeastmonitor.com": {
@@ -104,6 +104,14 @@
    "last": "2026-11-23",
    "rows": 21229,
    "since": "2026-12-07"
+  },
+  "nytimes.com": {
+   "why": "dark",
+   "baseline": 144,
+   "recent": 0,
+   "last": "2026-11-30",
+   "rows": 290413,
+   "since": "2026-12-15"
   },
   "okaz.com.sa": {
    "why": "dark",
@@ -140,9 +148,9 @@
   "theglobeandmail.com": {
    "why": "thinning",
    "baseline": 563,
-   "recent": 31,
-   "last": "2026-12-11",
-   "rows": 202691,
+   "recent": 30,
+   "last": "2026-12-15",
+   "rows": 202693,
    "since": "2026-12-13"
   },
   "themarketsdaily.com": {

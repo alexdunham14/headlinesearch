@@ -1,17 +1,81 @@
 {
- "day": "2026-12-15",
+ "day": "2026-12-21",
  "sites": {
+  "aninews.in": {
+   "why": "dark",
+   "baseline": 2427,
+   "recent": 0,
+   "last": "2026-12-07",
+   "rows": 596751,
+   "since": "2026-12-21"
+  },
+  "blayneychronicle.com.au": {
+   "why": "dark",
+   "baseline": 236,
+   "recent": 0,
+   "last": "2026-12-03",
+   "rows": 56946,
+   "since": "2026-12-21"
+  },
+  "boredpanda.com": {
+   "why": "thinning",
+   "baseline": 1811,
+   "recent": 226,
+   "last": "2026-12-21",
+   "rows": 434092,
+   "since": "2026-12-21"
+  },
+  "braidwoodtimes.com.au": {
+   "why": "thinning",
+   "baseline": 256,
+   "recent": 35,
+   "last": "2026-12-09",
+   "rows": 56748,
+   "since": "2026-12-21"
+  },
+  "bunburymail.com.au": {
+   "why": "thinning",
+   "baseline": 287,
+   "recent": 32,
+   "last": "2026-12-09",
+   "rows": 108686,
+   "since": "2026-12-21"
+  },
+  "camdencourier.com.au": {
+   "why": "thinning",
+   "baseline": 212,
+   "recent": 26,
+   "last": "2026-12-09",
+   "rows": 54819,
+   "since": "2026-12-21"
+  },
+  "cessnockadvertiser.com.au": {
+   "why": "thinning",
+   "baseline": 238,
+   "recent": 31,
+   "last": "2026-12-09",
+   "rows": 63625,
+   "since": "2026-12-21"
+  },
   "chiangraitimes.com": {
    "why": "dark",
-   "baseline": 134,
+   "baseline": 104,
    "recent": 0,
    "last": "2026-11-10",
    "rows": 25830,
    "since": "2026-11-23"
   },
+  "crookwellgazette.com.au": {
+   "why": "thinning",
+   "baseline": 284,
+   "recent": 35,
+   "last": "2026-12-09",
+   "rows": 74395,
+   "since": "2026-12-21"
+  },
   "dailypolitical.com": {
    "why": "dark",
-   "baseline": 1797,
+   "baseline": 1557,
    "recent": 0,
    "last": "2026-11-20",
    "rows": 656946,
@@ -19,79 +83,143 @@
   },
   "dailyridge.com": {
    "why": "thinning",
-   "baseline": 200,
-   "recent": 31,
-   "last": "2026-12-14",
-   "rows": 21148,
+   "baseline": 201,
+   "recent": 25,
+   "last": "2026-12-21",
+   "rows": 21171,
    "since": "2026-12-07"
+  },
+  "easternriverinachronicle.com.au": {
+   "why": "thinning",
+   "baseline": 311,
+   "recent": 25,
+   "last": "2026-12-08",
+   "rows": 98944,
+   "since": "2026-12-21"
+  },
+  "edenmagnet.com.au": {
+   "why": "thinning",
+   "baseline": 314,
+   "recent": 39,
+   "last": "2026-12-09",
+   "rows": 86215,
+   "since": "2026-12-21"
   },
   "english.pravda.ru": {
    "why": "dark",
-   "baseline": 600,
-   "recent": 16,
+   "baseline": 566,
+   "recent": 0,
    "last": "2026-11-30",
    "rows": 13959,
    "since": "2026-12-13"
   },
-  "financialcontent.com": {
-   "why": "thinning",
-   "baseline": 220,
-   "recent": 4,
-   "last": "2026-12-12",
-   "rows": 222695,
-   "since": "2026-11-30"
-  },
   "foxwilmington.com": {
    "why": "dark",
-   "baseline": 167,
-   "recent": 8,
+   "baseline": 150,
+   "recent": 0,
    "last": "2026-11-30",
    "rows": 42922,
    "since": "2026-12-15"
   },
   "freerepublic.com": {
    "why": "dark",
-   "baseline": 436,
+   "baseline": 356,
    "recent": 0,
    "last": "2026-11-24",
    "rows": 489131,
    "since": "2026-12-07"
   },
-  "hitc.com": {
+  "gasgoo.com": {
    "why": "dark",
-   "baseline": 103,
+   "baseline": 120,
    "recent": 0,
-   "last": "2026-11-13",
-   "rows": 93720,
-   "since": "2026-11-30"
+   "last": "2026-12-02",
+   "rows": 18009,
+   "since": "2026-12-21"
+  },
+  "goulburnpost.com.au": {
+   "why": "dark",
+   "baseline": 329,
+   "recent": 0,
+   "last": "2026-12-03",
+   "rows": 100481,
+   "since": "2026-12-21"
+  },
+  "hardenexpress.com.au": {
+   "why": "thinning",
+   "baseline": 222,
+   "recent": 20,
+   "last": "2026-12-08",
+   "rows": 50792,
+   "since": "2026-12-21"
+  },
+  "hepburnadvocate.com.au": {
+   "why": "thinning",
+   "baseline": 213,
+   "recent": 26,
+   "last": "2026-12-09",
+   "rows": 52307,
+   "since": "2026-12-21"
   },
   "indiankanoon.org": {
    "why": "thinning",
-   "baseline": 775,
+   "baseline": 643,
    "recent": 98,
    "last": "2026-12-11",
    "rows": 83830,
    "since": "2026-12-13"
   },
+  "juniorminingnetwork.com": {
+   "why": "dark",
+   "baseline": 127,
+   "recent": 0,
+   "last": "2026-12-02",
+   "rows": 22856,
+   "since": "2026-12-21"
+  },
+  "mandurahmail.com.au": {
+   "why": "thinning",
+   "baseline": 227,
+   "recent": 28,
+   "last": "2026-12-09",
+   "rows": 76361,
+   "since": "2026-12-21"
+  },
   "manilatimes.net": {
    "why": "thinning",
-   "baseline": 3637,
-   "recent": 560,
-   "last": "2026-12-14",
-   "rows": 421089,
+   "baseline": 3266,
+   "recent": 568,
+   "last": "2026-12-21",
+   "rows": 421615,
    "since": "2026-12-13"
+  },
+  "merimbulanewsweekly.com.au": {
+   "why": "thinning",
+   "baseline": 282,
+   "recent": 31,
+   "last": "2026-12-09",
+   "rows": 76006,
+   "since": "2026-12-21"
   },
   "middleeastmonitor.com": {
    "why": "dark",
-   "baseline": 178,
+   "baseline": 153,
    "recent": 0,
    "last": "2026-11-24",
    "rows": 80274,
    "since": "2026-12-07"
   },
+  "miragenews.com": {
+   "why": "dark",
+   "baseline": 1793,
+   "recent": 0,
+   "last": "2026-12-05",
+   "rows": 658805,
+   "since": "2026-12-21"
+  },
   "mondaq.com": {
    "why": "dark",
-   "baseline": 150,
+   "baseline": 103,
    "recent": 0,
    "last": "2026-11-04",
    "rows": 134999,
@@ -99,43 +227,123 @@
   },
   "moroccoworldnews.com": {
    "why": "dark",
-   "baseline": 210,
+   "baseline": 178,
    "recent": 0,
    "last": "2026-11-23",
    "rows": 21229,
    "since": "2026-12-07"
   },
+  "muswellbrookchronicle.com.au": {
+   "why": "thinning",
+   "baseline": 237,
+   "recent": 32,
+   "last": "2026-12-09",
+   "rows": 74346,
+   "since": "2026-12-21"
+  },
+  "naroomanewsonline.com.au": {
+   "why": "thinning",
+   "baseline": 287,
+   "recent": 24,
+   "last": "2026-12-08",
+   "rows": 76294,
+   "since": "2026-12-21"
+  },
+  "narrominenewsonline.com.au": {
+   "why": "thinning",
+   "baseline": 212,
+   "recent": 13,
+   "last": "2026-12-08",
+   "rows": 48687,
+   "since": "2026-12-21"
+  },
+  "newswise.com": {
+   "why": "dark",
+   "baseline": 110,
+   "recent": 0,
+   "last": "2026-12-03",
+   "rows": 44223,
+   "since": "2026-12-21"
+  },
+  "nvi.com.au": {
+   "why": "thinning",
+   "baseline": 211,
+   "recent": 26,
+   "last": "2026-12-09",
+   "rows": 51486,
+   "since": "2026-12-21"
+  },
+  "nynganobserver.com.au": {
+   "why": "thinning",
+   "baseline": 212,
+   "recent": 26,
+   "last": "2026-12-09",
+   "rows": 48981,
+   "since": "2026-12-21"
+  },
   "nytimes.com": {
    "why": "dark",
-   "baseline": 144,
+   "baseline": 141,
    "recent": 0,
    "last": "2026-11-30",
    "rows": 290413,
    "since": "2026-12-15"
   },
-  "okaz.com.sa": {
-   "why": "dark",
-   "baseline": 108,
-   "recent": 0,
-   "last": "2026-11-14",
-   "rows": 12197,
-   "since": "2026-11-30"
-  },
   "proactiveinvestors.com": {
    "why": "dark",
-   "baseline": 156,
+   "baseline": 131,
    "recent": 0,
    "last": "2026-11-20",
    "rows": 66085,
    "since": "2026-12-07"
   },
+  "promptnewsonline.com": {
+   "why": "dark",
+   "baseline": 146,
+   "recent": 0,
+   "last": "2026-12-04",
+   "rows": 41195,
+   "since": "2026-12-21"
+  },
+  "queanbeyanage.com.au": {
+   "why": "thinning",
+   "baseline": 274,
+   "recent": 18,
+   "last": "2026-12-09",
+   "rows": 73262,
+   "since": "2026-12-21"
+  },
+  "redlandcitybulletin.com.au": {
+   "why": "thinning",
+   "baseline": 234,
+   "recent": 30,
+   "last": "2026-12-09",
+   "rows": 68279,
+   "since": "2026-12-21"
+  },
+  "saharareporters.com": {
+   "why": "dark",
+   "baseline": 169,
+   "recent": 0,
+   "last": "2026-12-03",
+   "rows": 102981,
+   "since": "2026-12-21"
+  },
   "saltwire.com": {
    "why": "dark",
-   "baseline": 168,
+   "baseline": 141,
    "recent": 0,
    "last": "2026-11-20",
    "rows": 84587,
    "since": "2026-12-07"
+  },
+  "sconeadvocate.com.au": {
+   "why": "thinning",
+   "baseline": 287,
+   "recent": 25,
+   "last": "2026-12-08",
+   "rows": 75369,
+   "since": "2026-12-21"
   },
   "telegraph.co.uk": {
    "why": "dark",
@@ -147,15 +355,15 @@
   },
   "theglobeandmail.com": {
    "why": "thinning",
-   "baseline": 563,
-   "recent": 30,
-   "last": "2026-12-15",
-   "rows": 202693,
+   "baseline": 500,
+   "recent": 9,
+   "last": "2026-12-21",
+   "rows": 202698,
    "since": "2026-12-13"
   },
   "themarketsdaily.com": {
    "why": "dark",
-   "baseline": 2353,
+   "baseline": 2005,
    "recent": 0,
    "last": "2026-11-17",
    "rows": 603904,
@@ -163,7 +371,7 @@
   },
   "thenationonlineng.net": {
    "why": "dark",
-   "baseline": 246,
+   "baseline": 201,
    "recent": 0,
    "last": "2026-11-21",
    "rows": 201625,
@@ -171,7 +379,7 @@
   },
   "thesouthafrican.com": {
    "why": "dark",
-   "baseline": 215,
+   "baseline": 181,
    "recent": 0,
    "last": "2026-11-22",
    "rows": 136420,
@@ -179,35 +387,59 @@
   },
   "tickerreport.com": {
    "why": "dark",
-   "baseline": 1520,
+   "baseline": 1302,
    "recent": 0,
    "last": "2026-11-17",
    "rows": 469241,
    "since": "2026-11-30"
   },
-  "tribuneonlineng.com": {
-   "why": "dark",
-   "baseline": 135,
-   "recent": 0,
-   "last": "2026-11-29",
-   "rows": 167578,
-   "since": "2026-12-13"
+  "union-bulletin.com": {
+   "why": "thinning",
+   "baseline": 252,
+   "recent": 33,
+   "last": "2026-12-09",
+   "rows": 48758,
+   "since": "2026-12-21"
   },
   "vanguardngr.com": {
-   "why": "thinning",
-   "baseline": 830,
-   "recent": 135,
+   "why": "dark",
+   "baseline": 757,
+   "recent": 0,
    "last": "2026-12-02",
    "rows": 231176,
    "since": "2026-12-13"
   },
   "vietnamnews.vn": {
    "why": "dark",
-   "baseline": 248,
+   "baseline": 195,
    "recent": 0,
    "last": "2026-11-10",
    "rows": 68181,
    "since": "2026-11-23"
+  },
+  "wellingtontimes.com.au": {
+   "why": "thinning",
+   "baseline": 201,
+   "recent": 25,
+   "last": "2026-12-09",
+   "rows": 40107,
+   "since": "2026-12-21"
+  },
+  "yakimaherald.com": {
+   "why": "thinning",
+   "baseline": 201,
+   "recent": 32,
+   "last": "2026-12-09",
+   "rows": 101933,
+   "since": "2026-12-21"
+  },
+  "yasstribune.com.au": {
+   "why": "dark",
+   "baseline": 262,
+   "recent": 0,
+   "last": "2026-12-03",
+   "rows": 73327,
+   "since": "2026-12-21"
   }
  }
 }

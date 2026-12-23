@@ -8,7 +8,7 @@
 }
 body { max-width: 60rem; margin: 1rem auto; padding: 0 .8rem; line-height: 1.4; color: var(--ink); background: var(--bg); }
 h1 { font-size: 1.8rem; margin: 0 0 .5rem; }
-h1 a { color: inherit; text-decoration: underline; }
+h1 a { color: inherit; text-decoration: none; }
 h2 { font-size: 1.15rem; margin: 1.3rem 0 .4rem; }
 h2.sub { margin: 0 0 .5rem; }
 .lbl { font-weight: bold; }
@@ -56,8 +56,8 @@ input:focus-visible, .chip:focus-visible, .go:focus-visible, .big:focus-visible,
 .x:hover { color: var(--ink); }
 .tools { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; margin: .8rem 0 0; }
 .tools .note { margin: 0; }
-/* On the search page all but the box and the collections is folded away; the
-   folded label names the filters that are set, so none works unseen */
+/* On the search and compare pages all but the terms and the collections is
+   folded away; the folded label names the filters that are set, so none works unseen */
 .in, .extra { margin-top: .8rem; }
 .extra summary { cursor: pointer; }
 .extra .set { color: var(--muted); }
@@ -65,9 +65,15 @@ input:focus-visible, .chip:focus-visible, .go:focus-visible, .big:focus-visible,
 .help { margin: .8rem 0 0; font-size: .9rem; color: var(--muted); }
 #examples { color: var(--muted); font-size: .95rem; }
 
-/* Results: the status line, two buttons, the optional chart, then the list */
+/* Results: a status line while there is something to say, two buttons, the
+   optional chart, then the list under a line with room around it, which ends the search part */
 .status { margin: 1.3rem 0 .6rem; }
-.actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 .8rem; }
+.status:empty, #more:empty { display: none; }
+.actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1.3rem 0 .8rem; }
+.list { margin: 2.5rem 0 0; padding: 1.2rem 0 0; border-top: 2px solid var(--ink); }
+#list-h { margin-top: 2.5rem; }
+#list-h:not([hidden]) + .list { margin-top: .6rem; } /* with the chart up the heading has the space, and sits on the line */
+.list #more { margin: 0; padding: .7rem 0; border-top: 1px solid var(--hair); }
 .big { display: inline-block; font-size: 1rem; padding: .5rem 1rem; border: 1px solid var(--edge); border-radius: .4rem; background: var(--field); color: inherit; text-decoration: none; cursor: pointer; }
 .big:hover { border-color: var(--bar); }
 #months { margin: .8rem 0 1.2rem; padding: .8rem; border: 1px solid var(--line); border-radius: .6rem; }
@@ -87,8 +93,8 @@ input:focus-visible, .chip:focus-visible, .go:focus-visible, .big:focus-visible,
 /* The row of buttons under a chart: as much space below it as above */
 #months > .tools, #chartbox > .tools { margin: .8rem 0; }
 .tbl th { font-weight: bold; text-align: left; padding: 0 1rem .2rem 0; }
-.tbl { font-size: .9rem; color: var(--muted); }
-.tbl summary { cursor: pointer; }
+.tbl, .about > summary { font-size: .9rem; color: var(--muted); }
+.tbl summary, .about > summary { cursor: pointer; }
 .tbl table { border-collapse: collapse; margin-top: .4rem; }
 .tbl td { padding: .05rem 1rem .05rem 0; }
 .tbl td a { color: inherit; }
@@ -101,9 +107,15 @@ mark { background: var(--mark); color: inherit; font-weight: bold; border-radius
 #more { font-size: .95rem; }
 #more a { cursor: pointer; }
 #meta { margin-top: 2.5rem; padding-top: .8rem; border-top: 1px solid var(--line); font-size: .9rem; color: var(--muted); }
-/* The chart on its own (?view=chart): a page to link to, the chart first under the title and a link to the full page */
+/* The chart on its own (?view=chart): a page to link to. Under the title only
+   the chart, a line of its numbers and a link to the full page; what the
+   numbers count, and the list, are folded under "More information", which
+   on the full page is always open and has no label. */
+body:not(.chart-only) .about > summary { display: none; }
+body.chart-only .about .note { margin-top: .5rem; }
+body.chart-only h2.sub, body.chart-only .measure, body.chart-only #meta { display: none; }
 a.chip { color: inherit; text-decoration: none; }
-body.chart-only .lede, body.chart-only .info, body.chart-only .panel, body.chart-only #examples, body.chart-only .status, body.chart-only .actions, body.chart-only #list-h, body.chart-only #results, body.chart-only #more { display: none; }
+body.chart-only .lede, body.chart-only .info, body.chart-only .panel, body.chart-only #examples, body.chart-only .status, body.chart-only .actions, body.chart-only #list-h, body.chart-only #list { display: none; }
 body.chart-only #months, body.chart-only #chartbox { margin-top: .5rem; }
 
 /* The sources page: a row of letters, a find box, a table */

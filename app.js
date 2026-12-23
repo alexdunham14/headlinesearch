@@ -89,6 +89,7 @@
     wantCount = p.get("count") === "1";
     chartOnly = p.get("view") === "chart";
     document.body.classList.toggle("chart-only", chartOnly);
+    $("about").open = !chartOnly;
     setMeasure(p.get("measure"));
     setScale(p.get("scale"));
     linkDates();
@@ -126,7 +127,9 @@
     return `${q ? `“${q}”` : "Everything"}${p.get("mode") === "substring" ? " as a substring" : ""}${d ? ` ${q ? "on" : "from"} ${d}` : ""}${from}, by month${asShare()}`;
   };
 
+  let asked = 0; // which search is the newest, so a slower answer to an older one is dropped
   async function search(push) {
+    const my = ++asked;
     const p = params();
     if (!ready()) return;
     if (chart && chart.key !== chartKey(p)) { chart = null; $("months").hidden = true; $("list-h").hidden = true; }
@@ -140,15 +143,17 @@
     }
     $("status").textContent = "searching…";
     $("actions").hidden = true;
+    $("list").hidden = true;
     $("results").innerHTML = "";
     $("more").innerHTML = "";
     let r;
     try {
       r = await fetch("/api/search?" + p).then(res => res.json());
     } catch (e) {
-      $("status").textContent = "search failed; try again";
+      if (my === asked) $("status").textContent = "search failed; try again";
       return;
     }
+    if (my !== asked) return;
     if (r.error) { failed(r, p); return; }
     render(r, p);
   }
@@ -230,15 +235,8 @@
     const rows = r.rows; // one per distinct headline, with n copies on `sites` sites
     const oldest = p.get("sort") === "oldest";
     const hl = highlighter(p);
-    if (!rows.length) {
-      $("status").textContent = page > 1 ? "No more results." : "Nothing found.";
-    } else {
-      // "Displaying 100 headlines from the latest 316 articles": the
-      // rows behind the page, once copies collapsed.
-      const n = rows.length;
-      const lead = listing(p) ? `${oldest ? "The earliest" : "The latest"} headlines from ${srcNames(srcs)}: displaying` : "Displaying";
-      $("status").textContent = `${lead} ${fmt(n)} headline${n === 1 ? "" : "s"} from the ${oldest ? "earliest" : "latest"} ${fmt(r.used)} article${r.used === 1 ? "" : "s"}.`;
-    }
+    $("status").textContent = rows.length ? "" : page > 1 ? "No more results." : "Nothing found.";
+    $("list").hidden = !rows.length;
     $("actions").hidden = !(rows.length || chart);
     $("count").hidden = !!chart;
     $("compare").hidden = p.get("mode") === "substring" || listing(p);
@@ -409,15 +407,17 @@
       if (v[2]) last = m;
     }
     const triple = v => `${fmt(v[0])} stories, ${fmt(v[1])} outlets, ${fmt(v[2])} articles`;
+    // On its own the chart says only what it shows, and whose headlines unless its heading does.
+    const sums = chartOnly ? `${fmt(total[k])} ${measure}${srcParam() ? "" : " from GDELT"}` : triple(total);
     let note;
     if (chart.running && chart.wait) note = `${fmt(total[k])} ${measure} so far; too many requests from here in a minute, so the rest wait ${chart.wait} s…`;
     else if (chart.running) note = `${fmt(total[k])} ${measure} so far; counting ${chart.now ? `${fmtMonth(chart.now[0])} to ${fmtMonth(chart.now[chart.now.length - 1])}` : ""}…`;
     else if (!total[2]) note = chart.failed ? "The count could not be completed." : "No matching articles in any month.";
-    else if (t) note = `${triple(total)}, ${fmtMonth(first)} to ${fmtMonth(last)}${base ? `; ${fmtPct(part / base * 100)} of ${whose()} ${measure}` : ""}${peak ? `, the highest share in ${fmtMonth(peak)} (${fmtPct(max)})` : ""}.`;
-    else note = `${triple(total)}, ${fmtMonth(first)} to ${fmtMonth(last)}${peak ? `, most ${measure} in ${fmtMonth(peak)} (${fmt(max)})` : ""}.`;
+    else if (t) note = `${sums}, ${fmtMonth(first)} to ${fmtMonth(last)}${base ? `; ${fmtPct(part / base * 100)} of ${whose()} ${measure}` : ""}${peak ? `, the highest share in ${fmtMonth(peak)} (${fmtPct(max)})` : ""}.`;
+    else note = `${sums}, ${fmtMonth(first)} to ${fmtMonth(last)}${peak ? `, most${chartOnly ? "" : ` ${measure}`} in ${fmtMonth(peak)} (${fmt(max)})` : ""}.`;
     if (!chart.running && months.some(partial)) note += " Months marked ~ hit the time limit, so their counts are low.";
     if (!chart.running && chart.failed) note += ` ${chart.failed} window${chart.failed === 1 ? "" : "s"} could not be counted${chart.limited ? " (too many searches from here in a minute; search again in a minute to fill them in)" : ""}.`;
-    if (!chart.running && total[2] && !t) note += " Click a month or a year to narrow the search to it."; // for a share the readout says so
+    if (!chart.running && total[2] && !t && !chartOnly) note += " Click a month or a year to narrow the search to it."; // for a share the readout says so
     $("months-note").textContent = note;
     $("share-note").hidden = !t;
     $("compare").href = compareUrl(p);
@@ -441,7 +441,7 @@
       box.innerHTML = drawn.svg;
       const say = i => {
         if (i == null) {
-          $("readout").textContent = matchMedia("(hover: hover)").matches ? "Hover over the chart for a month's numbers; click a month or a year to narrow the search to it." : "Tap the chart for a month's numbers, or a year to narrow the search to it.";
+          $("readout").textContent = chartOnly ? "" : matchMedia("(hover: hover)").matches ? "Hover over the chart for a month's numbers; click a month or a year to narrow the search to it." : "Tap the chart for a month's numbers, or a year to narrow the search to it.";
           return;
         }
         const m = months[i], v = c.get(m), x = t.counts.get(m);

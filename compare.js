@@ -31,7 +31,7 @@
   const PRINT = { ink: "#1a1a1a", muted: "#666", line: "#ddd" };
 
   let loaded = { first: "2019-10-01", last: day(new Date()) };
-  // The collections counted (src=gdelt,feeds,blogs): the Include boxes for
+  // The collections counted (src=gdelt,feeds,blogs): the boxes under the terms for
   // every term, or a term's own in:blogs. GDELT alone is no src at all.
   const SRCS = ["gdelt", "feeds", "blogs"];
   const SRC_NAMES = { gdelt: "GDELT", feeds: "news feeds", blogs: "blogs" };
@@ -41,8 +41,22 @@
   const renderSrcs = () => document.querySelectorAll("input[name=src]").forEach(i => { i.checked = srcs.includes(i.value); });
   let measure = "stories", scale = "count";
   let chartOnly = false; // ?view=chart: the chart on its own, first on the page, with a link to the full page
-  const setMeasure = m => { measure = MEASURES.includes(m) ? m : "stories"; document.querySelector(`input[name=measure][value=${measure}]`).checked = true; };
-  const setScale = s => { scale = SCALES.includes(s) ? s : "count"; document.querySelector(`input[name=scale][value=${scale}]`).checked = true; };
+  const setMeasure = m => { measure = MEASURES.includes(m) ? m : "stories"; document.querySelector(`input[name=measure][value=${measure}]`).checked = true; renderSet(); };
+  const setScale = s => { scale = SCALES.includes(s) ? s : "count"; document.querySelector(`input[name=scale][value=${scale}]`).checked = true; renderSet(); };
+  // Beside the folded "Additional filters", the ones that are set, as on the
+  // search page (": outlets, share of all headlines, from 1 Jan 2024").
+  function renderSet() {
+    const f = $("from").value, t = $("to").value;
+    const on = [
+      measure !== "stories" && measure,
+      scale === "share" && "share of all headlines",
+      f && t ? `${fmtDay(f)} to ${fmtDay(t)}` : f ? `from ${fmtDay(f)}` : t && `to ${fmtDay(t)}`,
+    ].filter(Boolean);
+    $("set").textContent = on.length ? `: ${on.join(", ")}` : "";
+  }
+  // A date out of range stops the form, and the browser cannot say so on a
+  // field it cannot show: open the box first.
+  $("extra").addEventListener("invalid", () => { $("extra").open = true; }, true);
   // What is drawn: the series (text, q, domain, counts per "YYYY-MM" as
   // [stories, outlets, articles], which windows are fetched) and, per
   // distinct source, the totals; `gen` tells stale responses from live ones.
@@ -68,7 +82,7 @@
   // the Worker takes it. A term with a site: and no words is everything
   // from those sources.
   // "gaza in:blogs" is the words "gaza" in the blogs only; `src` is the
-  // term's own collections, or the Include boxes'.
+  // term's own collections, or the boxes'.
   function parseSeries(text) {
     const ds = new Set();
     let own = null;
@@ -104,6 +118,7 @@
     setScale(p.get("scale"));
     chartOnly = p.get("view") === "chart";
     document.body.classList.toggle("chart-only", chartOnly);
+    $("about").open = !chartOnly;
     $("from").value = /^\d{4}-\d{2}-\d{2}$/.test(p.get("from") || "") ? p.get("from") : "";
     $("to").value = /^\d{4}-\d{2}-\d{2}$/.test(p.get("to") || "") ? p.get("to") : "";
     linkDates();
@@ -279,7 +294,7 @@
     else if (holdUntil > Date.now()) status = `Too many requests from here in a minute; the rest wait ${Math.ceil((holdUntil - Date.now()) / 1000)} s…`;
     else if (pending) status = `Counting… ${asked - pending} of ${asked} windows so far.`;
     else {
-      status = `${what()}, ${fmtMonth(months[0])} to ${fmtMonth(months[months.length - 1])}.`;
+      status = `${what()}, ${fmtMonth(months[0])} to ${fmtMonth(months[months.length - 1])}${chartOnly ? `, from ${srcNames(usedSrcs(s))}` : ""}.`;
       if (partial) status += " Months marked ~ hit the time limit, so their counts are low.";
       if (failed) status += ` ${failed} window${failed === 1 ? "" : "s"} could not be counted${limited ? " (too many requests from here in a minute; draw again in a minute to fill them in)" : ""}.`;
     }
@@ -329,11 +344,14 @@
   // "GDELT, news feeds and blogs"
   const srcNames = list => { const n = list.map(x => SRC_NAMES[x]); return n.length < 2 ? n.join("") : `${n.slice(0, -1).join(", ")} and ${n[n.length - 1]}`; };
 
+  // Every collection some term counts, for the chart on its own and the image.
+  const usedSrcs = s => SRCS.filter(x => s.series.some(ser => parseSrcs(ser.src).includes(x)));
+
   const fmtTick = v => scale === "share" ? `${+v.toPrecision(3)}%` : fmtShort(v);
 
   // The month's numbers in the line under the chart, as the hover (lines.js) picks a month.
   function readout(i, months, series, cols) {
-    if (i == null) { $("readout").textContent = "Hover or tap the chart for a month's numbers; click a year to narrow to it."; return; }
+    if (i == null) { $("readout").textContent = chartOnly ? "" : "Hover or tap the chart for a month's numbers; click a year to narrow to it."; return; }
     const k = MEASURES.indexOf(measure), m = months[i];
     $("readout").innerHTML = `<b>${fmtMonth(m)}</b>` + series.map((ser, j) => {
       const v = ser.counts.get(m);
@@ -374,8 +392,7 @@
     y += CH + 12;
     for (const l of urlLines) { y += 15; svg += `<text x="${M}" y="${y}" font-size="12" fill="${PRINT.muted}">${esc(l)}</text>`; }
     y += 18;
-    const used = SRCS.filter(x => s.series.some(ser => parseSrcs(ser.src).includes(x)));
-    svg += `<text x="${M}" y="${y}" font-size="12" fill="${PRINT.muted}">newsheadlinesearch.com · headlines from ${srcNames(used)} · drawn ${fmtDay(day(new Date()))}</text></svg>`;
+    svg += `<text x="${M}" y="${y}" font-size="12" fill="${PRINT.muted}">newsheadlinesearch.com · headlines from ${srcNames(usedSrcs(s))} · drawn ${fmtDay(day(new Date()))}</text></svg>`;
     const blobUrl = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }));
     try {
       const img = new Image();
@@ -417,6 +434,7 @@
     const f = $("from"), t = $("to");
     if (f.value && t.value && t.value < f.value) { if (changed === "from") t.value = f.value; else f.value = t.value; }
     t.min = f.value || f.min; f.max = t.value || t.max || "";
+    renderSet();
   }
   const redate = changed => { linkDates(changed); if (state) { history.pushState(null, "", toUrl(state.series)); schedule(); render(); } };
   $("from").addEventListener("change", () => redate("from"));

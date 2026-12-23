@@ -113,12 +113,17 @@
       </span></span>
     </p>
     <p class="tools"><a id="chart-link" class="chip" href="#"></a></p>
-    <p class="note">A headline counts as one &ldquo;story&rdquo; on its first appearance in any source in one week. A headline counts for one &ldquo;outlet&rdquo; the first time it appears at a given source in one week. A headline counts for one &ldquo;article&rdquo; every time it appears whatsoever, regardless of previous appearances globally or for a given source.<span id="share-note" hidden> A share is of the same measure over every headline collected that month in the data included, or over the chosen sources'. GDELT's set of sources is not constant (between 40 and 53 million articles a year since 2020, from a changing mix of sites), so a share across years is against a moving base; a term's share of one source's headlines is against that source's own output.</span></p>
-    <details class="tbl"><summary>as a list</summary><table id="months-table"></table></details>
+    <details class="about" id="about" open>
+      <summary>More information</summary>
+      <p class="note">A headline counts as one &ldquo;story&rdquo; on its first appearance in any source in one week. A headline counts for one &ldquo;outlet&rdquo; the first time it appears at a given source in one week. A headline counts for one &ldquo;article&rdquo; every time it appears whatsoever, regardless of previous appearances globally or for a given source.<span id="share-note" hidden> A share is of the same measure over every headline collected that month in the data included, or over the chosen sources'. GDELT's set of sources is not constant (between 40 and 53 million articles a year since 2020, from a changing mix of sites), so a share across years is against a moving base; a term's share of one source's headlines is against that source's own output.</span></p>
+      <details class="tbl"><summary>as a list</summary><table id="months-table"></table></details>
+    </details>
   </section>
   <h2 id="list-h" hidden>Headlines</h2>
-  <ol id="results" class="hl"></ol>
-  <p id="more"></p>
+  <section id="list" class="list" aria-label="Headlines" hidden>
+    <ol id="results" class="hl"></ol>
+    <p id="more"></p>
+  </section>
 </div>
 
 <footer id="meta">Data comes primarily from GDELT and is ingested a few times per day; since September 2026 it also comes from news feeds and blogs, collected every hour. Headlines are page titles as GDELT recorded them, or titles as the news feeds and blogs published them. <a href="sources">All sources</a>. <a href="compare">Compare terms</a>. <a href="https://github.com/alexdunham14/headlinesearch">Source code</a>.</footer>

@@ -32,7 +32,9 @@ project collects itself, which a visitor can include (see "The three together").
   linked to, and with `view=chart` the page opens on the chart alone, first
   under the title, with a link to the full search; a month clicked there
   opens the full search narrowed to it. The compare page has the same
-  view. Beside every chart, "Linkable chart" is that link.
+  view. Beside every chart, "Linkable chart" is that link. Since 2026-12-23
+  that view is the chart, a line of its numbers and the link to the full page;
+  what the numbers count, and the list, are folded under "More information".
 - Search covers the whole corpus (English-language GKG files, 2019-10-01 to
   yesterday). Word search matches whole words, ignoring case and accents
   ("el nino" finds "El Niño" and "El Nino"; the corpus spells it both ways
@@ -564,10 +566,10 @@ before). The design and the reasons are in the root repo's
   order. The default answers were compared with production's for six
   requests and are identical. `/api/stats` gains each collection's first
   and last day; `/api/sources` takes `src` too.
-- **The pages.** The boxes on the search page (unlabelled under the search box
-  since 2026-12-23, with every other filter folded under "Additional filters",
-  whose label names the ones that are set) and the Include boxes on the compare
-  page, with the start dates near them; a headline from the feeds or a blog says so after
+- **The pages.** The boxes on the search and compare pages (unlabelled under
+  the search box or the terms since 2026-12-23, with every other filter, the
+  help and the collections' start dates folded under "Additional filters",
+  whose label names the ones that are set); a headline from the feeds or a blog says so after
   the site ("news feed", "Substack", "Medium (title from the address)"); the
   chart and the totals follow the choice, and without GDELT the chart
   starts at the first chosen collection's month. On the compare page a term

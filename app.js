@@ -28,7 +28,7 @@
   const MAX_SOURCES = 10;
   let sources = [];
   // What is searched (src=gdelt,feeds,blogs in the URL): GDELT alone unless
-  // the Include boxes say otherwise, and then no src at all, so every link
+  // the boxes under the search box say otherwise, and then no src at all, so every link
   // made before the boxes existed means what it meant.
   const SRCS = ["gdelt", "feeds", "blogs"];
   const SRC_NAMES = { gdelt: "GDELT", feeds: "news feeds", blogs: "blogs" };
@@ -519,7 +519,7 @@
   // ------------------------------------------------------------------ sources
   // The source box suggests sites as you type (from /api/sources: the sites
   // whose name contains the text, those starting with it first, then the
-  // biggest, in the collections the Include boxes choose, with the
+  // biggest, in the collections the boxes choose, with the
   // collections a site is in when that is not GDELT alone); a chosen site becomes a chip under the box, with an × to
   // remove it. Enter on a typed name that is not in the list adds it as
   // typed, cleaned to a bare site name.
@@ -532,7 +532,24 @@
   function renderChips() {
     $("chosen").innerHTML = sources.map(d => `<li>${esc(d)}<button type="button" class="x" data-remove="${esc(d)}" aria-label="Remove ${esc(d)}" title="Remove">&times;</button></li>`).join("");
     $("chosen").hidden = !sources.length;
+    renderSet();
   }
+  // Beside the folded "Additional filters", the ones that are set (": oldest
+  // first, 1 Jan 2024 to 31 Jan 2024, bbc.com"), since a link or a click on
+  // the chart can set them with the box shut.
+  function renderSet() {
+    const f = $("from").value, t = $("to").value;
+    const on = [
+      form.mode.value === "substring" && "substring",
+      form.sort.value === "oldest" && "oldest first",
+      f && t ? `${fmtDay(f)} to ${fmtDay(t)}` : f ? `from ${fmtDay(f)}` : t && `to ${fmtDay(t)}`,
+      sources.length > 3 ? `${sources.length} sources` : sources.join(", "),
+    ].filter(Boolean);
+    $("set").textContent = on.length ? `: ${on.join(", ")}` : "";
+  }
+  // A date out of range stops the form, and the browser cannot say so on a
+  // field it cannot show: open the box first.
+  $("extra").addEventListener("invalid", () => { $("extra").open = true; }, true);
   function addSource(d) {
     d = cleanSource(d);
     if (!d || sources.includes(d) || sources.length >= MAX_SOURCES) return false;
@@ -599,7 +616,7 @@
   const statsReady = fetch("/api/stats").then(res => res.json()).then(s => {
     if (s.error) throw new Error(s.error);
     loaded = { first: s.first.slice(0, 10), last: s.last.slice(0, 10) };
-    // Each collection's first day, for the chart's span and the line under the Include boxes.
+    // Each collection's first day, for the chart's span and the line under the additional filters.
     const u = s.unified?.src;
     if (u) {
       loaded.src = { gdelt: loaded.first };
@@ -620,6 +637,7 @@
     const f = $("from"), t = $("to");
     if (f.value && t.value && t.value < f.value) { if (changed === "from") t.value = f.value; else f.value = t.value; }
     t.min = f.value || f.min; f.max = t.value || t.max || "";
+    renderSet();
   }
   const go = () => { linkDates(); if (ready()) { reset(); search(true); } };
   $("from").addEventListener("change", () => { linkDates("from"); go(); });

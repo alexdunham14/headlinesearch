@@ -564,8 +564,10 @@ before). The design and the reasons are in the root repo's
   order. The default answers were compared with production's for six
   requests and are identical. `/api/stats` gains each collection's first
   and last day; `/api/sources` takes `src` too.
-- **The pages.** The Include boxes on the search and compare pages, with the
-  start dates under them; a headline from the feeds or a blog says so after
+- **The pages.** The boxes on the search page (unlabelled under the search box
+  since 2026-12-23, with every other filter folded under "Additional filters",
+  whose label names the ones that are set) and the Include boxes on the compare
+  page, with the start dates near them; a headline from the feeds or a blog says so after
   the site ("news feed", "Substack", "Medium (title from the address)"); the
   chart and the totals follow the choice, and without GDELT the chart
   starts at the first chosen collection's month. On the compare page a term
